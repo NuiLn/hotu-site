@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confidentialité, HOTU</title>
+<meta name="description" content="Ce que HOTU fait de vos données : elles sont enregistrées sur votre téléphone, et l'application n'envoie rien.">
+<meta name="theme-color" content="#0a1222" id="themeColor">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="hotu-fruit.svg">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="stylesheet" href="site.css">
+<script>
+  // Avant le premier rendu : le thème choisi sur le site, sinon celui de l'appareil.
+  (function () {
+    var root = document.documentElement;
+    var theme = null;
+    try { theme = localStorage.getItem('hotu-site-theme'); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    root.setAttribute('data-theme', theme);
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="hf-epargne" gradientUnits="userSpaceOnUse" x1="108.44" y1="7.41" x2="120.78" y2="16.37"><stop offset="0" stop-color="#FFDB9E"/><stop offset="1" stop-color="#FFBE3D"/></linearGradient>
+    <linearGradient id="hf-plaisirs" gradientUnits="userSpaceOnUse" x1="126" y1="32.43" x2="108.44" y2="56.59"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+    <linearGradient id="hf-besoins" gradientUnits="userSpaceOnUse" x1="91.56" y1="56.59" x2="91.56" y2="7.41"><stop offset="0" stop-color="#91DEEA"/><stop offset="1" stop-color="#1CC3D7"/></linearGradient>
+    <linearGradient id="hf-feuille" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+    <symbol id="fruit" viewBox="56 -14 88 88">
+      <path d="M108.44 7.41A26 26 0 0 1 120.78 16.37" fill="none" stroke="url(#hf-epargne)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M126 32.43A26 26 0 0 1 108.44 56.59" fill="none" stroke="url(#hf-plaisirs)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M91.56 56.59A26 26 0 0 1 91.56 7.41" fill="none" stroke="url(#hf-besoins)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M101.6 -1.2Q111.19 -3.6 111.88 -13.46Q102.3 -11.06 101.6 -1.2Z" fill="url(#hf-feuille)"/>
+      <path d="M98.4 -1.2Q98.12 -8.54 90.94 -10.09Q91.22 -2.75 98.4 -1.2Z" fill="url(#hf-feuille)"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap navIn">
+    <a class="brand" href="index.html" aria-label="HOTU, retour à l’accueil">
+      <svg viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg>
+      <span>HOTU</span>
+    </a>
+    <div class="navRight" style="margin-left:auto">
+      <button class="iconBtn" id="themeBtn" type="button" aria-label="Passer au thème clair">
+        <svg class="i only-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="i only-light" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn ghost small back" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Retour au site</a>
+    </div>
+  </div>
+</header>
+
+<main class="legal" id="contenu">
+  <p class="eyebrow">Confidentialité</p>
+  <h1>Vos chiffres ne regardent que vous.</h1>
+  <p class="lead">HOTU est conçu pour que vos chiffres restent les vôtres. Cette page dit, sans jargon, ce que l’application fait de vos données.</p>
+
+  <div class="box">
+    <p><b>En bref.</b> HOTU ne demande aucun compte, ne se connecte à aucune banque et n’a aucun serveur. L’application n’envoie rien, n’affiche aucune publicité et ne mesure pas l’usage que vous en faites.</p>
+  </div>
+
+  <h2>Ce que l’application enregistre</h2>
+  <p>Ce que vous saisissez&nbsp;: vos revenus, vos catégories, vos dépenses, vos objectifs et vos réglages. Tout est enregistré sur votre téléphone, dans l’espace réservé à l’application.</p>
+
+  <h2>Ce que l’application envoie</h2>
+  <p>Rien. HOTU fonctionne sans connexion et ne contacte aucun service en ligne.</p>
+
+  <h2>La sauvegarde dans un fichier</h2>
+  <p>Depuis les Réglages, vous pouvez exporter vos données dans un fichier, par exemple pour changer de téléphone. Ce fichier est à vous&nbsp;: vous choisissez où l’enregistrer et à qui le confier. HOTU ne le transmet à personne.</p>
+
+  <h2>La sauvegarde de votre téléphone</h2>
+  <p>Android et iOS peuvent inclure les données de vos applications dans la sauvegarde de votre téléphone (compte Google ou iCloud), si vous avez activé cette option. Cette sauvegarde dépend des réglages de votre téléphone, pas de HOTU, et nous n’y avons pas accès.</p>
+
+  <h2>Si vous supprimez l’application</h2>
+  <p>Désinstaller HOTU efface ses données de votre téléphone. Pensez à exporter une sauvegarde avant.</p>
+
+  <h2>Ce site</h2>
+  <p>Ce site ne dépose aucun cookie et ne mesure pas son audience. Il retient seulement, dans votre navigateur, le thème clair ou sombre que vous choisissez.</p>
+
+  <p class="updated">Dernière mise à jour&nbsp;: 7 décembre 2026.</p>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="index.html" aria-label="HOTU, retour à l’accueil"><svg viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg><span>HOTU</span></a>
+    <nav class="footLinks" aria-label="Pied de page">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#questions">Questions</a>
+      <a href="index.html#sortie">Disponibilité</a>
+    </nav>
+    <p class="footNote">© 2026 HOTU.</p>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

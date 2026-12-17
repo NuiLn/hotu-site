@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HOTU, l'appli de budget qui porte ses fruits</title>
+<meta name="description" content="HOTU répartit votre revenu entre Besoins, Plaisirs et Épargne, puis vous montre à chaque dépense ce qu'il vous reste. Sans compte, sans connexion bancaire : vos données sont enregistrées sur votre téléphone.">
+<meta name="theme-color" content="#0a1222" id="themeColor">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="HOTU">
+<meta property="og:title" content="HOTU, l'appli de budget qui porte ses fruits">
+<meta property="og:description" content="Répartissez votre revenu entre Besoins, Plaisirs et Épargne, et voyez à chaque dépense ce qu'il vous reste. Sans compte, sans connexion bancaire.">
+<link rel="icon" type="image/svg+xml" href="hotu-fruit.svg">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="stylesheet" href="site.css">
+<script>
+  // Avant le premier rendu : le thème choisi (sinon celui de l'appareil), et le signal que les scripts tournent.
+  (function () {
+    var root = document.documentElement;
+    var theme = null;
+    try { theme = localStorage.getItem('hotu-site-theme'); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    root.setAttribute('data-theme', theme);
+    root.className += ' js';
+    // Si site.js ne se charge pas, on réaffiche ce que les apparitions au défilement avaient masqué.
+    setTimeout(function () { if (!window.hotuReady) root.className = root.className.replace(' js', ''); }, 4000);
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#top">Aller au contenu</a>
+
+<!-- Dessins réutilisés dans la page : le fruit du logo, la barre d'état des téléphones, les icônes. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="hf-epargne" gradientUnits="userSpaceOnUse" x1="108.44" y1="7.41" x2="120.78" y2="16.37"><stop offset="0" stop-color="#FFDB9E"/><stop offset="1" stop-color="#FFBE3D"/></linearGradient>
+    <linearGradient id="hf-plaisirs" gradientUnits="userSpaceOnUse" x1="126" y1="32.43" x2="108.44" y2="56.59"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+    <linearGradient id="hf-besoins" gradientUnits="userSpaceOnUse" x1="91.56" y1="56.59" x2="91.56" y2="7.41"><stop offset="0" stop-color="#91DEEA"/><stop offset="1" stop-color="#1CC3D7"/></linearGradient>
+    <linearGradient id="hf-feuille" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+    <symbol id="fruit" viewBox="56 -14 88 88">
+      <path d="M108.44 7.41A26 26 0 0 1 120.78 16.37" fill="none" stroke="url(#hf-epargne)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M126 32.43A26 26 0 0 1 108.44 56.59" fill="none" stroke="url(#hf-plaisirs)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M91.56 56.59A26 26 0 0 1 91.56 7.41" fill="none" stroke="url(#hf-besoins)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M101.6 -1.2Q111.19 -3.6 111.88 -13.46Q102.3 -11.06 101.6 -1.2Z" fill="url(#hf-feuille)"/>
+      <path d="M98.4 -1.2Q98.12 -8.54 90.94 -10.09Q91.22 -2.75 98.4 -1.2Z" fill="url(#hf-feuille)"/>
+    </symbol>
+
+    <symbol id="st" viewBox="0 0 63 12">
+      <path d="M0 8.2h2.6V12H0zM4.4 5.6H7V12H4.4zM8.8 3h2.6v9H8.8zM13.2.4h2.6V12h-2.6z"/>
+      <path d="M22.2 4.4a9.6 9.6 0 0 1 13.6 0M24.8 7.1a6 6 0 0 1 8.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="29" cy="10.2" r="1.5"/>
+      <rect x="42.7" y="1.2" width="17.6" height="9.6" rx="2.9" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/>
+      <rect x="44.5" y="3" width="12.4" height="6" rx="1.3"/>
+      <path d="M61.7 4.4v3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+    </symbol>
+
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7.5 20h9M5.5 7h13M5.5 7L3 13a2.9 2.9 0 0 0 5 0zM18.5 7L16 13a2.9 2.9 0 0 0 5 0z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><path d="M14.6 10.3a5.5 5.5 0 1 1-4.3 4.3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7.5 3.5H14l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5zM14 3.5V8h4M12 11v6M9.5 14.5L12 17l2.5-2.5"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M2.5 8.7a15 15 0 0 1 4-2.6M10.2 5.1A15 15 0 0 1 21.5 8.7M5.6 12.3a10 10 0 0 1 3.1-1.9M14 10.2a10 10 0 0 1 4.4 2.1M8.9 15.8a5 5 0 0 1 5.3-.6M12 19.5h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 10l8-5.5 8 5.5M6 10v7M10 10v7M14 10v7M18 10v7M4 19.5h16"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 10h16M4 14.5h16M10 5v14"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap navIn">
+    <a class="brand" href="#top" aria-label="HOTU, retour en haut de la page">
+      <svg viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg>
+      <span>HOTU</span>
+    </a>
+    <nav class="navLinks" aria-label="Sections de la page">
+      <a href="#principe">Le principe</a>
+      <a href="#mois">Un mois avec HOTU</a>
+      <a href="#coffre">Le Coffre</a>
+      <a href="#pourquoi">Pourquoi HOTU</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <div class="navRight">
+      <button class="iconBtn" id="themeBtn" type="button" aria-label="Passer au thème clair">
+        <svg class="i only-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="i only-light" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn small navCta" href="#sortie">Disponibilité</a>
+      <button class="iconBtn menuBtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+        <svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <span class="progress" aria-hidden="true"><i></i></span>
+  <nav class="menu" id="menu" aria-label="Menu" hidden>
+    <a href="#principe">Le principe</a>
+    <a href="#mois">Un mois avec HOTU</a>
+    <a href="#coffre">Le Coffre</a>
+    <a href="#pourquoi">Pourquoi HOTU</a>
+    <a href="#questions">Questions</a>
+    <a href="#sortie">Disponibilité</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ══════════ Premier écran ══════════ -->
+  <section class="hero">
+    <div class="wrap heroGrid">
+      <div class="heroText">
+        <p class="status reveal"><span class="dot" aria-hidden="true"></span>En test privé. Bientôt sur Android et iPhone.</p>
+        <h1 class="reveal" style="--d:.06s">Votre budget porte ses&nbsp;<span class="grad">fruits.</span></h1>
+        <p class="heroSub reveal" style="--d:.14s">HOTU répartit votre revenu entre <b class="bes">Besoins</b>, <b class="pla">Plaisirs</b> et <b class="gold">Épargne</b>, puis vous montre, à chaque dépense, ce qu’il vous reste. Sans compte à créer, sans connexion à votre banque.</p>
+        <div class="heroCtas reveal" style="--d:.22s">
+          <a class="btn" href="#mois">Découvrir HOTU<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn ghost" href="#essai">Essayer la répartition</a>
+        </div>
+        <ul class="facts reveal" style="--d:.3s">
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Aucun compte à créer</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Aucune connexion bancaire</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Données enregistrées sur votre téléphone</li>
+        </ul>
+      </div>
+
+      <div class="heroVisual">
+        <!-- L'anneau du logo, tourné de 19° : la seule coupure visible tombe à droite, à mi-hauteur. -->
+        <svg class="ringArt" viewBox="-34 -34 68 68" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ra-besoins" gradientUnits="userSpaceOnUse" x1="-8.44" y1="24.59" x2="-8.44" y2="-24.59"><stop offset="0" stop-color="#91DEEA"/><stop offset="1" stop-color="#1CC3D7"/></linearGradient>
+            <linearGradient id="ra-epargne" gradientUnits="userSpaceOnUse" x1="8.44" y1="-24.59" x2="20.78" y2="-15.63"><stop offset="0" stop-color="#FFDB9E"/><stop offset="1" stop-color="#FFBE3D"/></linearGradient>
+            <linearGradient id="ra-plaisirs" gradientUnits="userSpaceOnUse" x1="26" y1=".43" x2="8.44" y2="24.59"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+          </defs>
+          <g transform="rotate(19)">
+            <path class="arc" pathLength="100" style="--w:.25s;--t:1.15s" stroke="url(#ra-besoins)" d="M-8.44 24.59A26 26 0 0 1 -8.44 -24.59"/>
+            <path class="arc" pathLength="100" style="--w:1.2s;--t:.5s" stroke="url(#ra-epargne)" d="M8.44 -24.59A26 26 0 0 1 20.78 -15.63"/>
+            <path class="arc" pathLength="100" style="--w:1.55s;--t:.75s" stroke="url(#ra-plaisirs)" d="M26 .43A26 26 0 0 1 8.44 24.59"/>
+          </g>
+        </svg>
+        <div class="heroPhone">
+          <div class="float">
+            <div class="phone">
+              <div class="phoneScreen">
+                <img class="only-dark" src="img/portefeuille-sombre.webp" width="804" height="1748" alt="Écran Portefeuille de HOTU : il reste 38 100 XPF à dépenser en décembre, soit 2 931 XPF par jour, avec le reste de chaque catégorie.">
+                <img class="only-light" src="img/portefeuille-clair.webp" width="804" height="1748" loading="lazy" alt="Écran Portefeuille de HOTU : il reste 38 100 XPF à dépenser en décembre, soit 2 931 XPF par jour, avec le reste de chaque catégorie.">
+                <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+                <span class="phoneHome" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Deux repères tirés de l'exemple affiché (mêmes chiffres que les captures Portefeuille et Coffre). -->
+        <div class="chip chipA" aria-hidden="true">
+          <span class="chipLabel">Par jour</span>
+          <b class="chipNum">2&#8239;931&nbsp;XPF</b>
+          <span class="chipSub">pendant 13&nbsp;jours</span>
+        </div>
+        <div class="chip chipB" aria-hidden="true">
+          <span class="chipLabel">Objectif</span>
+          <b class="chipTitle">Voyage au Japon</b>
+          <span class="chipBar"><span></span></span>
+          <span class="chipSub">24&nbsp;% réunis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Le principe ══════════ -->
+  <section class="band" id="principe">
+    <div class="wrap">
+      <div class="principeHead">
+        <div>
+          <p class="eyebrow reveal">Le principe</p>
+          <h2 class="statement reveal">La plupart des applis vous montrent où votre argent est <span class="past">parti</span>. HOTU vous fait décider où il <span class="go">va</span>.</h2>
+        </div>
+        <p class="lead reveal" style="--d:.1s">Votre argent commence au coffre&nbsp;: tout ce que vous recevez y est mis de côté, puis vous y prenez ce qu’il faut pour vos besoins et vos plaisirs. À la fin du mois, ce qui n’est pas dépensé y retourne.</p>
+      </div>
+
+      <div class="envs" data-stagger>
+        <article class="env reveal">
+          <span class="share">50<small>%</small></span>
+          <h3>Besoins</h3>
+          <p>L’indispensable&nbsp;: loyer, courses, factures.</p>
+        </article>
+        <article class="env p reveal">
+          <span class="share">30<small>%</small></span>
+          <h3>Plaisirs</h3>
+          <p>Le reste de la vie&nbsp;: sorties, loisirs, cadeaux.</p>
+        </article>
+        <article class="env e reveal">
+          <span class="share">20<small>%</small></span>
+          <h3>Épargne</h3>
+          <p>Ce que vous mettez de côté, pour un projet ou pour un imprévu.</p>
+        </article>
+      </div>
+      <p class="envNote reveal">50, 30 et 20 sont un repère, pas une règle&nbsp;: vous fixez vos propres parts.</p>
+
+      <div class="alloc reveal" id="essai">
+        <div class="allocHead">
+          <div>
+            <h3>À vous de jouer</h3>
+            <p>Décidez de ce que devient ce revenu.</p>
+          </div>
+          <div class="allocIncome">
+            <label for="allocIncome">Revenu du mois</label>
+            <div class="incomeField">
+              <input id="allocIncome" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="200 000" aria-describedby="allocStatus">
+              <select id="allocCur" aria-label="Devise">
+                <option value="XPF" selected>XPF</option>
+                <option value="EUR">€</option>
+                <option value="USD">$</option>
+                <option value="CHF">CHF</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="allocBar" aria-hidden="true"><span class="bes" style="width:50%"></span><span class="pla" style="width:30%"></span><span class="sav" style="width:10%"></span></div>
+
+        <div class="allocRows">
+          <div class="allocRow" data-k="bes">
+            <label for="alloc-bes"><i></i>Besoins</label>
+            <input class="rng" id="alloc-bes" type="range" min="0" max="100" step="1" value="50" style="--p:50%">
+            <output class="pct" for="alloc-bes">50&nbsp;%</output>
+            <output class="amt" for="alloc-bes">100&#8239;000&nbsp;XPF</output>
+          </div>
+          <div class="allocRow p" data-k="pla">
+            <label for="alloc-pla"><i></i>Plaisirs</label>
+            <input class="rng" id="alloc-pla" type="range" min="0" max="100" step="1" value="30" style="--p:30%">
+            <output class="pct" for="alloc-pla">30&nbsp;%</output>
+            <output class="amt" for="alloc-pla">60&#8239;000&nbsp;XPF</output>
+          </div>
+          <div class="allocRow e" data-k="sav">
+            <label for="alloc-sav"><i></i>Épargne</label>
+            <input class="rng" id="alloc-sav" type="range" min="0" max="100" step="1" value="10" style="--p:10%">
+            <output class="pct" for="alloc-sav">10&nbsp;%</output>
+            <output class="amt" for="alloc-sav">20&#8239;000&nbsp;XPF</output>
+          </div>
+        </div>
+
+        <div class="allocFoot" id="allocFoot">
+          <p class="allocStatus" id="allocStatus" role="status"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Il reste 20&#8239;000&nbsp;XPF à répartir.</span></p>
+          <button class="btn ghost small" id="allocAuto" type="button">Répartir en 50, 30 et 20</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Un mois avec HOTU ══════════ -->
+  <section id="mois">
+    <div class="wrap">
+      <div class="storyHead">
+        <p class="eyebrow reveal">Un mois avec HOTU</p>
+        <h2 class="reveal">Cinq gestes, et votre mois est tenu.</h2>
+        <p class="lead reveal" style="--d:.08s">Les écrans ci-dessous sont ceux de l’application, avec des données d’exemple.</p>
+      </div>
+
+      <div class="story" id="story">
+
+        <div class="stepText on" data-step="0">
+          <span class="stepNum">01</span>
+          <h3>Répartissez votre revenu</h3>
+          <p>Le jour de la paie, partagez votre revenu entre vos trois enveloppes, puis fixez un plafond par catégorie. HOTU vous signale quand tout est réparti.</p>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Plusieurs revenus, autant de catégories que vous voulez</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Votre plan se reconduit tout seul le mois suivant</li>
+          </ul>
+        </div>
+        <div class="phone stepPhone on" data-step="0">
+          <div class="phoneScreen">
+            <img class="only-dark" src="img/budget-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Budget : un revenu de 200 000 XPF réparti entre Besoins 50 %, Plaisirs 30 % et Épargne 20 %. Tout le revenu est réparti.">
+            <img class="only-light" src="img/budget-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Budget : un revenu de 200 000 XPF réparti entre Besoins 50 %, Plaisirs 30 % et Épargne 20 %. Tout le revenu est réparti.">
+            <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+            <span class="phoneHome" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="stepText" data-step="1">
+          <span class="stepNum">02</span>
+          <h3>Notez une dépense en quelques secondes</h3>
+          <p>Un montant, une catégorie, et c’est noté. La date est déjà sur aujourd’hui, la description est facultative.</p>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Un pavé à grosses touches, pensé pour une main</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Une erreur&nbsp;? Chaque dépense se modifie ou se supprime</li>
+          </ul>
+        </div>
+        <div class="phone stepPhone" data-step="1">
+          <div class="phoneScreen">
+            <img class="only-dark" src="img/saisie-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Fenêtre Nouvelle dépense : un pavé numérique, le montant de 4 500 XPF saisi, puis la catégorie, la date et la description.">
+            <img class="only-light" src="img/saisie-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Fenêtre Nouvelle dépense : un pavé numérique, le montant de 4 500 XPF saisi, puis la catégorie, la date et la description.">
+            <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+            <span class="phoneHome" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="stepText" data-step="2">
+          <span class="stepNum">03</span>
+          <h3>Voyez ce qu’il vous reste</h3>
+          <p>L’anneau du Portefeuille affiche ce qu’il vous reste à dépenser ce mois-ci, et ce que cela représente par jour. Chaque catégorie montre où elle en est de son plafond.</p>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Un filtre par enveloppe&nbsp;: Besoins, Plaisirs ou Épargne</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Un dépassement&nbsp;? Rééquilibrez depuis une autre catégorie</li>
+          </ul>
+        </div>
+        <div class="phone stepPhone" data-step="2">
+          <div class="phoneScreen">
+            <img class="only-dark" src="img/portefeuille-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Portefeuille : il reste 38 100 XPF à dépenser, soit 2 931 XPF par jour pendant 13 jours.">
+            <img class="only-light" src="img/portefeuille-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Portefeuille : il reste 38 100 XPF à dépenser, soit 2 931 XPF par jour pendant 13 jours.">
+            <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+            <span class="phoneHome" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="stepText" data-step="3">
+          <span class="stepNum">04</span>
+          <h3>Repérez vos habitudes</h3>
+          <p>L’Historique compare ce mois-ci à vos mois précédents&nbsp;: vous voyez tout de suite ce qui vous coûte plus que d’habitude, et ce qui vous coûte moins.</p>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Une recherche dans toutes vos dépenses</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Un historique à part pour votre Coffre</li>
+          </ul>
+        </div>
+        <div class="phone stepPhone" data-step="3">
+          <div class="phoneScreen">
+            <img class="only-dark" src="img/historique-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Historique : 121 900 XPF dépensés depuis le 1er décembre, et les catégories qui coûtent plus ou moins que d’habitude.">
+            <img class="only-light" src="img/historique-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Historique : 121 900 XPF dépensés depuis le 1er décembre, et les catégories qui coûtent plus ou moins que d’habitude.">
+            <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+            <span class="phoneHome" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="stepText" data-step="4">
+          <span class="stepNum">05</span>
+          <h3>Faites le bilan de fin de mois</h3>
+          <p>À la fin du mois, HOTU fait les comptes avec vous. Ce que vous n’avez pas dépensé rejoint votre Coffre.</p>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Trompé de date&nbsp;? Un bilan se rouvre</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Votre mois peut commencer le jour de votre paie</li>
+          </ul>
+        </div>
+        <div class="phone stepPhone" data-step="4">
+          <div class="phoneScreen">
+            <img class="only-dark" src="img/bilan-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Bilan de décembre : les restes de chaque catégorie, et 38 100 XPF non dépensés versés au Coffre.">
+            <img class="only-light" src="img/bilan-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Bilan de décembre : les restes de chaque catégorie, et 38 100 XPF non dépensés versés au Coffre.">
+            <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+            <span class="phoneHome" aria-hidden="true"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Le Coffre ══════════ -->
+  <section class="coffre" id="coffre">
+    <div class="wrap coffreGrid">
+      <div>
+        <p class="eyebrow reveal">Le Coffre</p>
+        <h2 class="reveal">Votre épargne, à l’abri de vos dépenses.</h2>
+        <p class="lead reveal" style="--d:.08s">Dépenses et épargne ne se mélangent jamais&nbsp;: le Portefeuille d’un côté, le Coffre de l’autre.</p>
+        <ul class="ticks reveal" style="--d:.14s">
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Des objectifs, avec ou sans date.</b> Un voyage, un vélo&nbsp;: vous voyez où vous en êtes, et ce qu’il manque.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Un disponible pour les imprévus.</b> Ce qui n’est rangé dans aucun objectif reste libre.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Il grandit chaque mois.</b> Votre épargne prévue s’y ajoute, et ce que vous n’avez pas dépensé aussi.</span></li>
+        </ul>
+
+        <div class="flow reveal" id="flow" style="--d:.2s">
+          <div class="flowBox">
+            <span class="flowLabel">Non dépensé en décembre</span>
+            <b>+38&#8239;100&nbsp;XPF</b>
+          </div>
+          <svg class="i flowArrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          <div class="flowBox to">
+            <span class="flowLabel">Votre Coffre</span>
+            <b data-count="271240" data-from="233140" data-unit="XPF">271&#8239;240&nbsp;XPF</b>
+          </div>
+        </div>
+        <p class="flowNote reveal" style="--d:.24s">Les montants sont ceux de l’exemple.</p>
+      </div>
+
+      <div class="reveal coffrePhone phone">
+        <div class="phoneScreen">
+          <img class="only-dark" src="img/coffre-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Coffre : le total de l’épargne, la part disponible, et deux objectifs, Voyage au Japon et Vélo électrique.">
+          <img class="only-light" src="img/coffre-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="Écran Coffre : le total de l’épargne, la part disponible, et deux objectifs, Voyage au Japon et Vélo électrique.">
+          <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+          <span class="phoneHome" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Fonctions ══════════ -->
+  <section id="fonctions">
+    <div class="wrap">
+      <p class="eyebrow reveal">L’essentiel, bien fait</p>
+      <h2 class="reveal">Tout ce qu’il faut. Rien de plus.</h2>
+
+      <div class="feats" data-stagger>
+        <article class="feat reveal">
+          <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-scale"/></svg></span>
+          <h3>Rééquilibrer</h3>
+          <p>Une catégorie dépasse&nbsp;? Couvrez l’écart depuis une autre, en quelques gestes.</p>
+        </article>
+        <article class="feat reveal">
+          <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <h3>Votre mois, vos dates</h3>
+          <p>Payé le 25&nbsp;? Votre mois de budget peut commencer ce jour-là.</p>
+        </article>
+        <article class="feat reveal">
+          <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg></span>
+          <h3>Quatre devises</h3>
+          <p>Franc Pacifique, euro, dollar américain et franc suisse.</p>
+        </article>
+        <article class="feat reveal">
+          <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>
+          <h3>Sauvegarde dans un fichier</h3>
+          <p>Exportez vos données quand vous voulez, et retrouvez-les sur un autre téléphone.</p>
+        </article>
+        <article class="feat reveal">
+          <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-offline"/></svg></span>
+          <h3>Sans réseau</h3>
+          <p>HOTU n’a besoin d’aucune connexion&nbsp;: il fonctionne partout, tout le temps.</p>
+        </article>
+        <article class="feat reveal">
+          <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <h3>Tout se retrouve</h3>
+          <p>Cherchez une dépense par son nom, sa catégorie ou son montant.</p>
+        </article>
+      </div>
+
+      <div class="themes reveal">
+        <div>
+          <h3>Aussi lisible le jour que la nuit</h3>
+          <p>Thème clair, thème sombre, ou celui de votre téléphone&nbsp;: HOTU est soigné dans les deux.</p>
+          <span class="themesHint"><svg class="i" aria-hidden="true"><use href="#i-drag"/></svg>Faites glisser pour comparer</span>
+        </div>
+        <div class="phone cmpPhone">
+          <div class="phoneScreen cmp" id="cmp">
+            <img src="img/portefeuille-clair.webp" width="804" height="1748" loading="lazy" decoding="async" alt="L’écran Portefeuille, moitié en thème sombre, moitié en thème clair.">
+            <img class="cmpTop" src="img/portefeuille-sombre.webp" width="804" height="1748" loading="lazy" decoding="async" alt="">
+            <div class="phoneBar" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 63 12"><use href="#st"/></svg></div>
+            <span class="phoneHome" aria-hidden="true"></span>
+            <span class="cmpLine" aria-hidden="true"><span class="cmpKnob"><svg class="i"><use href="#i-drag"/></svg></span></span>
+            <input id="cmpRange" type="range" min="0" max="100" step="1" value="50" aria-label="Part de l’écran affichée en thème sombre">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Pourquoi HOTU ══════════ -->
+  <section class="band" id="pourquoi">
+    <div class="wrap">
+      <p class="eyebrow reveal">Pourquoi HOTU</p>
+      <h2 class="reveal">Pas une appli de budget de plus.</h2>
+      <p class="lead reveal" style="--d:.08s">Les applis reliées à votre banque constatent vos dépenses après coup. Un tableur demande du temps et de la rigueur. HOTU prend une autre voie.</p>
+
+      <div class="vsGrid" data-stagger>
+        <article class="vs reveal">
+          <div class="vsHead"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span><h3>Applis reliées à la banque</h3></div>
+          <dl>
+            <div><dt>Connexion bancaire</dt><dd>Obligatoire</dd></div>
+            <div><dt>Compte</dt><dd>À créer</dd></div>
+            <div><dt>Vos données</dt><dd>Sur les serveurs de l’éditeur</dd></div>
+            <div><dt>Votre budget</dt><dd>Constaté après coup</dd></div>
+          </dl>
+        </article>
+        <article class="vs reveal">
+          <div class="vsHead"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg></span><h3>Tableur maison</h3></div>
+          <dl>
+            <div><dt>Connexion bancaire</dt><dd>Aucune</dd></div>
+            <div><dt>Compte</dt><dd>Aucun</dd></div>
+            <div><dt>Vos données</dt><dd>Dans votre fichier</dd></div>
+            <div><dt>Votre budget</dt><dd>À construire et à tenir vous-même</dd></div>
+          </dl>
+        </article>
+        <article class="vs hotu reveal">
+          <div class="vsHead"><svg class="fruit" viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg><h3>HOTU</h3></div>
+          <dl>
+            <div><dt>Connexion bancaire</dt><dd><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Aucune</dd></div>
+            <div><dt>Compte</dt><dd><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Aucun</dd></div>
+            <div><dt>Vos données</dt><dd><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Sur votre téléphone</dd></div>
+            <div><dt>Votre budget</dt><dd><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Décidé à l’avance, suivi en quelques secondes</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Vos données ══════════ -->
+  <section id="donnees">
+    <div class="wrap center">
+      <p class="eyebrow reveal">Vos données</p>
+      <h2 class="reveal">Vos chiffres ne regardent que vous.</h2>
+      <p class="lead reveal" style="--d:.08s">HOTU fonctionne entièrement sur votre téléphone. Personne d’autre que vous ne voit vos chiffres, pas même nous.</p>
+
+      <div class="zeros" data-stagger>
+        <div class="zero reveal"><b>0</b><span>compte à créer</span><small>Vous ouvrez l’appli, vous commencez.</small></div>
+        <div class="zero reveal"><b>0</b><span>connexion bancaire</span><small>Vos identifiants restent chez vous.</small></div>
+        <div class="zero reveal"><b>0</b><span>serveur</span><small>HOTU n’envoie vos chiffres nulle part.</small></div>
+      </div>
+
+      <p class="dataNote reveal"><a class="link" href="confidentialite.html">Lire la page Confidentialité<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- ══════════ Questions ══════════ -->
+  <section class="band" id="questions">
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow reveal">Questions</p>
+        <h2 class="reveal">Ce qu’on nous demande souvent.</h2>
+      </div>
+
+      <div class="faq reveal">
+        <details name="faq">
+          <summary>Dois-je connecter mon compte bancaire&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">Non. HOTU ne se connecte à aucune banque. Vous notez vos dépenses vous-même&nbsp;: un montant, une catégorie, et c’est fait.</p>
+        </details>
+        <details name="faq">
+          <summary>Où sont enregistrées mes données&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">Sur votre téléphone. Il n’y a ni compte à créer, ni serveur&nbsp;: HOTU n’envoie rien. Seule la sauvegarde de votre téléphone, si vous l’avez activée, peut en garder une copie.</p>
+        </details>
+        <details name="faq">
+          <summary>Et si je change de téléphone&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">Depuis les Réglages, vous exportez une sauvegarde dans un fichier, puis vous l’importez sur le nouveau téléphone.</p>
+        </details>
+        <details name="faq">
+          <summary>Que devient l’argent que je n’ai pas dépensé&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">À la fin du mois, HOTU fait le bilan avec vous&nbsp;: ce qui n’a pas été dépensé rejoint votre Coffre. Si vous vous êtes trompé, le bilan se rouvre.</p>
+        </details>
+        <details name="faq">
+          <summary>Faut-il suivre la règle 50, 30, 20&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">Non, c’est un repère. Vous fixez la part de chaque enveloppe, puis un plafond par catégorie.</p>
+        </details>
+        <details name="faq">
+          <summary>Je suis payé le 25&nbsp;: mon mois peut-il commencer ce jour-là&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">Oui. Vous choisissez le jour où votre mois de budget commence, du 1<sup>er</sup> au 28.</p>
+        </details>
+        <details name="faq">
+          <summary>Quelles devises sont prises en charge&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">Le franc Pacifique (XPF), l’euro, le dollar américain et le franc suisse.</p>
+        </details>
+        <details name="faq">
+          <summary>Quand HOTU sera-t-il disponible&nbsp;?<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <p class="a">L’application est en test privé. Elle sortira sur Android et sur iPhone&nbsp;: les liens de téléchargement apparaîtront sur cette page.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Disponibilité ══════════ -->
+  <section class="sortie" id="sortie">
+    <div class="wrap">
+      <div class="cta reveal">
+        <svg class="ctaFruit" viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg>
+        <h2>Faites fructifier votre budget.</h2>
+        <p class="lead">HOTU est en test privé. Il sortira sur Android et sur iPhone&nbsp;: les liens de téléchargement apparaîtront ici.</p>
+        <div class="stores">
+          <div class="store" data-store="android"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span><small>Bientôt disponible</small><b>Android</b></span></div>
+          <div class="store" data-store="ios"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span><small>Bientôt disponible</small><b>iPhone</b></span></div>
+        </div>
+        <p class="ctaContact" id="ctaContact" hidden><a class="btn ghost" href="#sortie">Être prévenu de la sortie</a></p>
+        <p class="origin">«&nbsp;Hotu&nbsp;» veut dire «&nbsp;fructifier&nbsp;» en reo tahiti. C’est aussi un arbre, dont le fruit à quatre faces a inspiré notre logo.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top" aria-label="HOTU, retour en haut de la page"><svg viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg><span>HOTU</span></a>
+    <nav class="footLinks" aria-label="Pied de page">
+      <a href="#principe">Le principe</a>
+      <a href="#mois">Un mois avec HOTU</a>
+      <a href="#coffre">Le Coffre</a>
+      <a href="#questions">Questions</a>
+      <a href="confidentialite.html">Confidentialité</a>
+    </nav>
+    <p class="footNote">Les écrans présentés sont ceux de l’application, avec des données d’exemple. © 2026 HOTU.</p>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
