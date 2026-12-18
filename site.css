@@ -1,6 +1,7 @@
-/* HOTU, page de présentation. Or = coffre, lagon = besoins, émeraude = plaisirs, comme dans l'app.
-   Une échelle fixe, une seule largeur de lettre pour les titres. Ce qui bouge : la barre du haut,
-   les anneaux de la méthode (une fois), les films de l'app (une fois chacun), les réponses au survol. */
+/* HOTU, page de présentation. Deux fonds : nuit et crème, des cartes blanches ou nuit posées dessus.
+   Un seul accent, l'or : boutons, chiffres mis en avant, petits repères. Le lagon et l'émeraude ne vivent que dans
+   le schéma « Comment ça marche » et dans les écrans de l'app. Ce qui bouge : la barre du haut, les films de l'app
+   (une fois chacun), les réponses au survol, l'ouverture des questions. */
 
 /* Polices : Roboto Flex réduite (licence : fonts/ofl.txt). Texte : axes wght et wdth. */
 @font-face {
@@ -25,7 +26,7 @@
 /* Repli des titres, le temps que la police arrive : Arial Bold (Windows, Mac, iPhone ; Liberation Sans et Arimo, de
    mêmes largeurs, ailleurs), réduite pour que chaque titre ait la largeur qu'il aura en HOTU Titre (wdth 88) : même
    nombre de lignes, rien ne saute (mesuré par scripts/site/page/secours.mjs). Roboto Bold (Android) est 2 % plus
-   étroite : à peu près juste. Si --chasse-titre change, refaire la mesure. Hauteurs : celles de Roboto Flex. */
+   étroite : à peu près juste. Si --chasse-titre ou les titres changent, refaire la mesure. Hauteurs : celles de Roboto Flex. */
 @font-face {
   font-family: "HOTU Titre secours";
   src: local("Arial Bold"), local("Arial-BoldMT"),
@@ -46,8 +47,9 @@
   /* Montants, heure, adresse : chiffres à chasse fixe. */
   --police-chiffres: var(--police-texte);
 
-  --or: #FFBE3D; --or-profond: #F7AC27; --lagon: #1CC3D7; --em: #3BCF83;
-  --encre: #0A1222; --brume: #C7D2E0; --creme: #FFF7E8; --app-fond: #0a1222;
+  --or: #FFBE3D; --or-clair: #FFCD66;
+  --encre: #0A1222; --nuit-carte: #131D33; --brume: #C7D2E0; --creme: #FFF7E8; --gris-texte: #3A4458;
+  --app-fond: #0a1222;
 
   /* La largeur de lettre des titres (axe wdth), la même partout. */
   --chasse-titre: 88;
@@ -57,27 +59,30 @@
   --t-h2: clamp(28px, 21.87px + 1.573vw, 42px);
   --t-h3: clamp(20px, 18.25px + .449vw, 24px);
   --t-corps: clamp(16px, 15.12px + .2247vw, 18px);
+  --t-carte: clamp(16px, 15.56px + .1124vw, 17px);
   --t-petit: clamp(14px, 13.56px + .1124vw, 15px);
   --t-chiffre: clamp(30px, 24.74px + 1.348vw, 42px);
 
   --marge: 20px; --rayon: 24px;
-  --colonne: 1080px;
-  --mesure: min(34em, 520px);
-  --respire: clamp(56px, 40.2px + 4.045vw, 96px);
+  --colonne: 1200px;
+  --mesure: min(34em, 560px);
+  /* Marges des sections : 56 px sur téléphone, 80 px au plus sur ordinateur. */
+  --respire: clamp(56px, 47.2px + 2.47vw, 80px);
   /* Le téléphone : environ 240 px sur un téléphone de 390, 272 au plus ; lié à la hauteur de la fenêtre
-     pour tenir entier dans l'écran (hauteur de l'appareil : 2,09 × sa largeur). */
+     pour tenir entier dans l'écran avec son titre (hauteur de l'appareil : 2,09 × sa largeur). */
   --pw: clamp(190px, min(62vw, 30vh), 272px);
+  --pw-hero: clamp(190px, min(62vw, 27vh), 272px);
   --focus: var(--encre);
-  --ombre: 122, 72, 0;
+  --ombre: 0, 0, 0;
 }
-@supports (height: 1svh) { :root { --pw: clamp(190px, min(62vw, 30svh), 272px); } }
+@supports (height: 1svh) { :root { --pw: clamp(190px, min(62vw, 30svh), 272px); --pw-hero: clamp(190px, min(62vw, 27svh), 272px); } }
 @media (min-width: 700px) { :root { --marge: 40px; --rayon: 32px; } }
 @media (min-width: 1100px) { :root { --marge: 56px; --rayon: 40px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--or); color: var(--encre);
+  margin: 0; background: var(--encre); color: #fff;
   font-family: var(--police-texte); font-weight: 450; font-size: var(--t-corps); line-height: 1.5;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
   overflow-x: hidden;
@@ -90,21 +95,26 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-p, figcaption, summary, li, .chapeau { text-wrap: pretty; }
+p, li, summary, .chapeau { text-wrap: pretty; }
 .insec { white-space: nowrap; }
 .lecteur { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
-.evitement { position: absolute; left: 12px; top: -80px; z-index: 50; background: var(--encre); color: #fff; padding: 12px 18px; border-radius: 999px; text-decoration: none; font-weight: 650; }
+.evitement { position: absolute; left: 12px; top: -80px; z-index: 50; background: var(--or); color: var(--encre); padding: 12px 18px; border-radius: 999px; text-decoration: none; font-weight: 650; }
 .evitement:focus { top: 12px; }
+.c-or { color: var(--or); }
 
 /* ── Grille et sections ── */
 .grille { width: min(var(--colonne), 100% - 2 * var(--marge)); margin-inline: auto; position: relative; }
-.sec { position: relative; overflow: hidden; isolation: isolate; padding: var(--respire) 0 calc(var(--respire) + var(--rayon)); }
-@supports (overflow: clip) { .sec { overflow: clip; } }
-/* Chaque section pose ses coins arrondis sur le bas de la précédente (forme fixe). */
+.sec { position: relative; padding: var(--respire) 0; }
+/* Une section de la même couleur que la précédente commence sans marge : l'écart est celui du bas de la précédente. */
+.suite { padding-top: 0; }
+/* Entre deux sections crème, une ligne d'un pixel peut laisser voir le fond nuit de la page : on la recouvre. */
+.creme.suite { box-shadow: 0 -1px 0 var(--creme); }
+/* La section suivante pose ses coins arrondis sur le bas de celle-ci (forme fixe) : on lui laisse la place. */
+.avant-feuille { padding-bottom: calc(var(--respire) + var(--rayon)); }
 .feuille { margin-top: calc(-1 * var(--rayon)); border-radius: var(--rayon) var(--rayon) 0 0; }
-.nuit { color: #fff; --focus: #fff; background: radial-gradient(60% 50% at 50% 70%, #16233D 0%, rgba(22, 35, 61, 0) 75%), var(--encre); --ombre: 0, 0, 0; }
-.creme { background: radial-gradient(60% 40% at 70% 10%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%), var(--creme); --ombre: 90, 60, 10; }
+.nuit { color: #fff; --focus: #fff; background: var(--encre); }
+.creme { color: var(--encre); --focus: var(--encre); background: var(--creme); --ombre: 90, 60, 10; }
 
 /* ── Titres : une échelle fixe, une seule largeur de lettre, coupure naturelle ── */
 .titre {
@@ -115,58 +125,51 @@ p, figcaption, summary, li, .chapeau { text-wrap: pretty; }
 h1.titre { font-size: var(--t-h1); line-height: 1.02; letter-spacing: -.02em; }
 h2.titre { font-size: var(--t-h2); }
 h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
-
 .texte { max-width: var(--mesure); }
 .nuit .texte { color: var(--brume); }
 
-/* ── Boutons : au survol, seule la couleur change ── */
+/* ── Boutons : or, texte nuit ; au survol, seule la couleur change ── */
 .bouton {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
-  background: var(--encre); color: #fff; text-decoration: none; white-space: nowrap;
+  background: var(--or); color: var(--encre); text-decoration: none; white-space: nowrap;
   font-family: var(--police-texte); font-weight: 650; font-size: 17px; letter-spacing: -.005em;
-  box-shadow: 0 10px 22px -14px rgba(10, 18, 34, .55);
   transition: background-color .15s;
 }
-@media (hover: hover) { .bouton:hover { background: #26344f; } }
-.bouton-petit { min-height: 44px; padding: 0 18px; font-size: 16px; box-shadow: none; }
+@media (hover: hover) { .bouton:hover { background: var(--or-clair); } }
+.bouton-petit { min-height: 44px; padding: 0 18px; font-size: 16px; }
+/* Le second bouton : un contour, sur la nuit. */
+.bouton-second { background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .34); }
+@media (hover: hover) { .bouton-second:hover { background: rgba(255, 255, 255, .08); } }
 
 /* ── La barre du haut ── */
-.barre { position: absolute; inset: 0 0 auto; z-index: 40; padding: 10px calc(var(--marge) - 10px); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.barre { position: absolute; inset: 0 0 auto; z-index: 40; padding: 10px calc(var(--marge) - 10px); transition: transform .5s cubic-bezier(.22, 1, .36, 1); --focus: #fff; }
 .barre-in {
   display: flex; align-items: center; gap: 20px; max-width: calc(var(--colonne) + 20px); margin: 0 auto;
-  height: 56px; padding: 0 6px 0 10px; border-radius: 999px; color: var(--encre);
-  transition: background-color .35s, color .35s, box-shadow .35s;
+  height: 56px; padding: 0 6px 0 10px; border-radius: 999px; color: #fff;
+  transition: background-color .35s, box-shadow .35s;
 }
-.marque { display: flex; align-items: center; min-height: 44px; padding: 6px 4px; border-radius: 10px; --fruit-or: #FFF1CC; }
+.marque { display: flex; align-items: center; min-height: 44px; padding: 6px 4px; border-radius: 10px; }
 .marque-mot { width: 92px; height: auto; overflow: visible; }
-.f-or { stroke: var(--fruit-or, url(#d-or)); }
 .barre-liens { display: none; margin-left: auto; gap: 6px; }
 .barre-liens a { text-decoration: none; font-weight: 560; font-size: 16px; padding: 10px 14px; border-radius: 999px; transition: background-color .15s; }
-.barre-liens a:hover { background: rgba(10, 18, 34, .08); }
+.barre-liens a:hover { background: rgba(255, 255, 255, .1); }
 .barre .bouton-petit { margin-left: auto; }
 @media (min-width: 900px) { .barre-liens { display: flex; } .barre-liens + .bouton { margin-left: 10px; } .marque-mot { width: 104px; } }
-
-.barre.pastille .barre-in { background: var(--encre); color: #fff; box-shadow: 0 16px 34px -18px rgba(0, 0, 0, .6); }
-.barre.pastille .marque { --fruit-or: url(#d-or); --focus: #fff; }
-.barre.pastille .barre-liens a:hover { background: rgba(255, 255, 255, .1); }
-.barre.pastille .bouton-petit { background: var(--or); color: var(--encre); }
-@media (hover: hover) { .barre.pastille .bouton-petit:hover { background: #FFCD66; } }
-.barre.pastille { --focus: #fff; }
+.barre.pastille .barre-in { background: var(--encre); box-shadow: 0 16px 34px -18px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .js .barre { position: fixed; } /* sans script, la barre reste en haut de la page */
 .barre.cachee { transform: translateY(-110%); }
 .barre:focus-within { transform: none; }
 
 /* ── Le téléphone (--pw : largeur de l'appareil) ── */
-/* L'ombre du téléphone prend la teinte de sa section (--ombre), or par défaut. */
 .tel { position: relative; width: var(--pw); flex: none; }
 .tel-corps {
   position: relative; padding: calc(var(--pw) * .012); border-radius: calc(var(--pw) * .158);
   background: linear-gradient(150deg, #6b7486 0%, #232a38 14%, #3a4354 46%, #1a202c 74%, #5b6477 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 1px rgba(255, 255, 255, .25),
-    0 calc(var(--pw) * .16) calc(var(--pw) * .24) calc(var(--pw) * -.1) rgba(var(--ombre), .5),
-    0 calc(var(--pw) * .05) calc(var(--pw) * .08) calc(var(--pw) * -.04) rgba(var(--ombre), .4);
+    0 calc(var(--pw) * .12) calc(var(--pw) * .2) calc(var(--pw) * -.1) rgba(var(--ombre), .45),
+    0 calc(var(--pw) * .04) calc(var(--pw) * .07) calc(var(--pw) * -.04) rgba(var(--ombre), .35);
 }
 .tel-corps::before, .tel-corps::after {
   content: ''; position: absolute; width: calc(var(--pw) * .011); border-radius: 2px;
@@ -186,170 +189,139 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 }
 .tel-etat svg { width: calc(var(--pw) * .17); height: auto; fill: currentColor; }
 .tel-clair .tel-etat { color: var(--encre); }
-/* Un pixel de l'écran de l'app (402 de large), pour poser un détail sur son original. */
-.tel { --u: calc(var(--pw) * .928 / 402); }
-
-/* .sur : une ligne de l'app, un peu agrandie et posée sur son original (--y : centre, en px de l'app). */
-.sur {
-  position: absolute; z-index: 3; display: block; overflow: hidden;
-  left: 50%; top: calc(var(--pw) * .036 + var(--u) * var(--y));
-  width: calc(var(--u) * 430); aspect-ratio: 350 / 46; translate: -50% -50%; border-radius: calc(var(--u) * 20);
-  box-shadow: 0 14px 24px -12px rgba(var(--ombre), .7), 0 2px 6px -2px rgba(var(--ombre), .35);
-  transition: opacity .3s;
-}
-.sur img { display: block; width: 100%; height: auto; margin-top: calc(var(--rc, 16) / 350 * -100%); }
-.sur::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
-.sur-clair { --rc: 6; }
-.sur-clair::after { box-shadow: inset 0 0 0 1px rgba(10, 18, 34, .1); }
 
 /* ── Films : le film remplace l'image fixe pendant qu'il joue, puis la rend en fondu ── */
 .tel-ecran .film { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .3s; }
 .joue .tel-ecran .film { opacity: 1; }
-.joue .sur { opacity: 0; }
 /* Pastille de 38 px hors de l'écran du téléphone, zone de 44 px. */
 .film-bouton {
   position: absolute; z-index: 3; left: calc(100% + 4px); top: calc(var(--pw) * .12); width: 44px; height: 44px; padding: 3px;
   border: 0; border-radius: 50%; background: none; cursor: pointer;
 }
 .film-bouton svg { width: 38px; height: 38px; padding: 10px; border-radius: 50%; background: rgba(10, 18, 34, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); color: #fff; transition: background-color .15s; }
-.film-bouton path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.film-bouton path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 @media (hover: hover) { .film-bouton:hover svg { background: var(--encre); } }
 .film-bouton:focus-visible { outline-offset: 0; }
+/* Sur la nuit, une pastille sombre ne se verrait pas : elle passe en crème, l'icône en encre. */
+.nuit .film-bouton svg { background: rgba(255, 247, 232, .9); box-shadow: none; color: var(--encre); }
+@media (hover: hover) { .nuit .film-bouton:hover svg { background: var(--creme); } }
+
+/* ── Petits repères : la coche or ── */
+.points { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--t-petit); font-weight: 600; }
+.points li { display: flex; align-items: center; gap: 8px; }
+.points svg { width: 18px; height: 18px; flex: none; }
 
 /* ── 1. Premier écran ── */
-.hero { background: radial-gradient(70% 60% at 76% 50%, #FFD382 0%, rgba(255, 211, 130, 0) 70%), var(--or); padding-top: calc(76px + var(--respire) * .4); }
-.hero-grille { display: grid; gap: 44px; }
+.hero { padding-top: 96px; padding-bottom: 56px; background: radial-gradient(50% 60% at 76% 48%, #16233D 0%, rgba(22, 35, 61, 0) 72%), var(--encre); }
+.hero-grille { display: grid; gap: 36px; }
+.etiquette { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(255, 190, 61, .12); color: var(--or); font-size: var(--t-petit); font-weight: 650; letter-spacing: .01em; margin-bottom: 16px; }
 .hero-sous { margin-top: 18px; }
-.appel { margin-top: 28px; }
-.bientot { margin-top: 14px; font-size: var(--t-petit); font-weight: 500; color: rgba(10, 18, 34, .78); }
-.hero-tel { position: relative; display: flex; justify-content: center; }
-.tel-hero { z-index: 1; }
-/* L'anneau du logo, ton sur ton, centré sur le téléphone : il ne passe jamais derrière le texte. */
-.hero-arcs { position: absolute; z-index: 0; width: calc(var(--pw) * 1.9); max-width: none; left: 50%; top: 50%; translate: -50% -50%; rotate: 19deg; fill: none; stroke-width: 5; stroke-linecap: round; overflow: visible; pointer-events: none; }
-/* Téléphone : le texte, puis l'appareil ; le tout en 1,3 écran au plus, même sur un petit écran (360 × 640). */
-@media (max-width: 759px) {
-  .hero { padding-top: 88px; padding-bottom: calc(var(--respire) * .75 + var(--rayon)); }
-  .hero-grille { gap: 32px; }
-  .hero-sous { margin-top: 14px; }
-  .hero .appel { margin-top: 22px; }
-}
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.bientot { margin-top: 14px; font-size: var(--t-petit); color: var(--brume); }
+.hero .points { margin-top: 18px; color: #fff; }
+/* Le téléphone et son bouton (48 px à sa droite) tiennent ensemble dans leur colonne. */
+.hero-tel { display: flex; justify-content: center; container-type: inline-size; }
+.tel-hero { --pw: clamp(190px, min(var(--pw-hero), 100cqi - 48px), 272px); margin-right: 48px; }
+@media (max-width: 759px) { .hero { padding-top: 88px; } }
 @media (min-width: 760px) {
-  .hero-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 48px; }
-  .hero-texte { max-width: 520px; }
+  .hero-grille { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; column-gap: 48px; }
+  .hero-texte { max-width: 580px; }
 }
 
-/* ── 2. La méthode ── */
-.tete { max-width: 560px; }
-.tete-sous { margin-top: 12px; font-size: var(--t-h3); font-weight: 600; line-height: 1.3; color: var(--brume); }
-.c-or { color: var(--or); } .c-lagon { color: var(--lagon); } .c-em { color: var(--em); }
-.temps-liste { display: grid; gap: 36px; margin-top: calc(var(--respire) * .6); }
-/* Téléphone : une rangée par temps, l'anneau à gauche, les textes à droite. */
-.temps { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 20px; align-content: start; }
-.anneau { grid-row: 1 / span 3; width: 84px; height: 84px; }
-.mini-v { display: grid; gap: 2px; font-size: var(--t-petit); font-weight: 600; line-height: 1.3; }
-.mini-m b { font: 650 clamp(20px, 18.25px + .449vw, 24px) / 1.15 var(--police-chiffres); font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
-.temps .titre { margin-top: 12px; }
-.temps .texte { margin-top: 8px; }
-@media (min-width: 600px) {
-  .temps-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; }
-  .temps { grid-template-columns: minmax(0, 1fr); }
-  .anneau { grid-row: auto; width: 104px; height: 104px; margin-bottom: 20px; }
+/* ── 2. Comment ça marche ── */
+.tete { max-width: 640px; }
+.chapeau-sec { margin-top: 12px; }
+/* Ordinateur : le titre à gauche, le chapeau en face, comme les questions et la sortie. */
+@media (min-width: 900px) {
+  .tete { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: baseline; max-width: none; }
+  .chapeau-sec { margin-top: 0; }
 }
-@media (min-width: 1000px) {
-  .temps-liste { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
-  .anneau { width: 120px; height: 120px; margin-bottom: 22px; }
+.legende { margin-top: 28px; font-size: var(--t-petit); font-weight: 600; color: var(--brume); }
+/* Les quatre étapes, version fixe (le bloc entre les repères « parcours » peut être remplacé). */
+.etapes { display: grid; gap: 12px; margin-top: 14px; }
+.etape { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px; align-content: start; padding: 20px; border-radius: 22px; background: var(--nuit-carte); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.etape .anneau { grid-row: 1 / span 3; width: 64px; height: 64px; }
+.etape-n { font: 700 var(--t-petit) / 1.2 var(--police-chiffres); font-variant-numeric: tabular-nums; color: var(--or); }
+.etape .titre { margin-top: 4px; }
+.etape-t { margin-top: 8px; font-size: var(--t-carte); color: var(--brume); }
+@media (min-width: 640px) {
+  .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .etape { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+  .etape .anneau { grid-row: auto; width: 72px; height: 72px; margin-bottom: 16px; }
 }
-/* Le dessin des arcs, une fois (site.js pose « attend » puis « trace », avec --d pour le décalage). */
-@keyframes trace { 0% { stroke-dasharray: 0 240; opacity: 0; } 12% { opacity: 1; } }
-.attend .anneau circle { opacity: 0; }
-.trace .anneau circle { animation: trace .6s cubic-bezier(.3, .7, .4, 1) var(--d, 0s) both; }
+@media (min-width: 1100px) { .etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.note { margin-top: 14px; font-size: var(--t-petit); color: var(--brume); }
+.marche-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 32px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.phrase-forte { font-size: var(--t-h3); font-weight: 620; line-height: 1.3; max-width: 34em; }
+.montant { font-family: var(--police-chiffres); font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
 
-/* ── Chapitres : texte d'un côté, téléphone de l'autre ── */
-.besoins { background: radial-gradient(60% 55% at 78% 62%, #4FD3E3 0%, rgba(79, 211, 227, 0) 72%), var(--lagon); --ombre: 0, 66, 84; --arc: #5ED8E7; }
-.plaisirs { background: radial-gradient(60% 60% at 26% 58%, #6CDCA2 0%, rgba(108, 220, 162, 0) 72%), var(--em); --ombre: 0, 76, 40; --arc: #6EDDA4; }
-.coffre { background: radial-gradient(60% 40% at 74% 18%, #FFD382 0%, rgba(255, 211, 130, 0) 72%), var(--or); --ombre: 122, 72, 0; --arc: #FFD27A; }
-.chapitre { display: grid; gap: 36px; }
-.chapitre-texte .texte { margin-top: 16px; }
-.chapitre-tel { position: relative; display: flex; justify-content: center; }
-/* L'arc ton sur ton, immobile, derrière le téléphone. */
-.arc-geant { position: absolute; z-index: -1; width: calc(var(--pw) * 2.4); max-width: none; height: auto; left: calc(50% + var(--ax, 0px)); top: calc(50% + var(--ay, 0px)); translate: -50% -50%; fill: none; stroke: var(--arc); stroke-width: 9; stroke-linecap: round; overflow: visible; pointer-events: none; }
-.besoins .arc-geant { --ax: calc(var(--pw) * .3); }
-.plaisirs .arc-geant { --ax: calc(var(--pw) * -.25); --ay: calc(var(--pw) * -.3); }
-.coffre .arc-geant { --ax: calc(var(--pw) * -.7); --ay: calc(var(--pw) * .5); }
-
-/* Les deux détails des Besoins : deux petites cartes, chacune avec sa légende. */
-.extraits { display: grid; gap: 24px; justify-items: start; }
-.extrait { width: min(100%, 300px); }
-.extrait img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 14px 26px -16px rgba(var(--ombre), .8), 0 2px 6px -2px rgba(var(--ombre), .35); }
-.extrait figcaption { margin-top: 10px; font-size: var(--t-petit); font-weight: 600; line-height: 1.35; }
-@media (min-width: 760px) {
-  /* Le texte (et les détails) centrés en hauteur à côté du téléphone ; les côtés alternent. */
-  .chapitre { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". tel" "texte tel" "extraits tel" ". tel"; column-gap: 48px; row-gap: 0; }
-  .chapitre-inverse { grid-template-areas: "tel ." "tel texte" "tel extraits" "tel ."; }
-  .chapitre-texte { grid-area: texte; max-width: 520px; }
-  .chapitre-tel { grid-area: tel; }
-  .extraits { grid-area: extraits; margin-top: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; max-width: 520px; }
-  .extrait { width: auto; }
+/* ── 3. Fonctions : des cartes serrées ── */
+#fonctions > .grille > .titre { margin-bottom: 28px; }
+.fonctions { display: grid; gap: 16px; }
+.carte { display: flex; flex-direction: column; padding: 24px; border-radius: 24px; background: #fff; color: var(--encre); box-shadow: 0 1px 0 rgba(90, 60, 10, .06), 0 16px 34px -26px rgba(90, 60, 10, .35); }
+.carte > p { margin-top: 8px; font-size: var(--t-carte); color: var(--gris-texte); }
+.carte-nuit { background: var(--encre); color: #fff; --focus: #fff; }
+.carte-nuit > p { color: var(--brume); }
+.carte-nuit > .gros { margin-top: 14px; font: 750 var(--t-chiffre) / 1.1 var(--police-chiffres); font-variant-numeric: tabular-nums; letter-spacing: -.015em; color: var(--or); }
+/* Le visuel prend la place qui reste dans la carte, centré. */
+.visuel { flex: 1; display: flex; align-items: center; justify-content: center; margin-top: 20px; container-type: inline-size; }
+/* Dans une carte haute (étirée à la hauteur de sa rangée), le téléphone reste près de son titre. */
+.carte-haute .visuel { align-items: flex-start; }
+/* Le téléphone d'une carte et son bouton (48 px à sa droite) tiennent ensemble dans la largeur de la carte. */
+.visuel .tel { --pw: clamp(190px, min(30vh, 100cqi - 48px), 264px); margin-right: 48px; --ombre: 90, 60, 10; }
+@supports (height: 1svh) { .visuel .tel { --pw: clamp(190px, min(30svh, 100cqi - 48px), 264px); } }
+.extrait { width: min(100%, 350px); height: auto; border-radius: 12px; box-shadow: 0 12px 22px -14px rgba(10, 18, 34, .45); }
+.extrait-forfait { width: min(100%, 280px); }
+.pile { display: grid; gap: 16px; }
+.fonctions-bas { display: grid; gap: 16px; }
+.lignes-app { display: grid; gap: 8px; width: min(100%, 350px); }
+.lignes-app img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 10px 20px -14px rgba(10, 18, 34, .5); }
+.objectifs { display: flex; justify-content: center; gap: 14px; width: 100%; }
+.objectifs li { width: min(170px, calc(50% - 7px)); }
+.objectifs img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 14px 24px -16px rgba(122, 72, 0, .6); }
+@media (min-width: 700px) {
+  .fonctions-bas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* Le coffre : les projets, puis le chiffre de l'année. */
-.projets { display: grid; gap: 28px; margin-top: calc(var(--respire) * .8); }
-.projets-texte .texte { margin-top: 10px; }
-.cartes { display: flex; gap: 16px; }
-.carte-obj { width: min(180px, calc(50% - 8px)); }
-.carte-obj img { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 18px 30px -18px rgba(122, 72, 0, .75), 0 3px 8px -2px rgba(122, 72, 0, .3); }
-.chiffre { margin-top: calc(var(--respire) * .8); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
-.chiffre-n { font: 700 var(--t-chiffre) / 1.1 var(--police-chiffres); font-variant-numeric: tabular-nums; letter-spacing: -.015em; white-space: nowrap; }
-.chiffre-sous { font-weight: 600; max-width: var(--mesure); }
-@media (min-width: 760px) {
-  .projets { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 48px; }
-  .cartes { justify-content: center; gap: 20px; }
-  .carte-obj { width: min(200px, calc(50% - 10px)); }
+/* Tablette et petit ordinateur : les deux téléphones côte à côte, puis les trois cartes, puis les deux larges. */
+@media (min-width: 700px) and (max-width: 1239px) {
+  .fonctions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "c1 c5" "pile pile" "bas bas"; }
+  .fonctions > .carte-haute:first-child { grid-area: c1; }
+  .fonctions > .carte-haute:nth-child(3) { grid-area: c5; }
+  .pile { grid-area: pile; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pile > .carte-nuit { grid-column: 1 / -1; }
+  .fonctions-bas { grid-area: bas; }
 }
-
-/* ── 6. Janvier ── */
-.mois .sur { box-shadow: 0 16px 28px -12px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .06); }
-
-/* ── 7. Vie privée et 8. détails ── */
-.zeros { display: flex; gap: 16px; margin-top: 32px; }
-.zeros li { flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 10px; text-align: center; font-size: var(--t-petit); font-weight: 650; line-height: 1.25; }
-.zeros svg { width: 64px; height: 64px; }
-.zeros li > span { white-space: nowrap; }
-.z-la circle { stroke: var(--lagon); } .z-em circle { stroke: var(--em); } .z-or circle { stroke: var(--or-profond); }
-.prive-texte { margin-top: 28px; }
-.lien-fleche { margin-top: 14px; font-weight: 650; }
-/* Liens seuls sur leur ligne : 44 px de zone de toucher, par un remplissage qui ne déplace rien. */
-.lien-fleche a { padding-block: 13px; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@media (min-width: 760px) {
-  /* Le titre, le texte et le lien à gauche ; les trois zéros en rangée, à droite. */
-  .prive-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "titre zeros" "texte zeros" "lien zeros"; grid-template-rows: auto auto 1fr; column-gap: 48px; }
-  .prive-haut > .titre { grid-area: titre; max-width: 520px; }
-  .zeros { grid-area: zeros; align-self: center; justify-content: center; gap: 28px; margin-top: 0; }
-  .zeros li { flex: none; }
-  .zeros svg { width: 72px; height: 72px; }
-  .prive-texte { grid-area: texte; }
-  .lien-fleche { grid-area: lien; }
+/* Ordinateur : C1 et C5 en cartes hautes de part et d'autre, les trois autres empilées au milieu. */
+@media (min-width: 1240px) {
+  .fonctions { grid-template-columns: 360px minmax(0, 1fr) 360px; }
+  .fonctions-bas { grid-column: 1 / -1; }
+}
+/* Les cartes hautes s'étirent à la hauteur de la pile du milieu : le téléphone se centre dans la place libre, pour
+   qu'aucun vide ne reste d'un seul tenant sous lui. Sur un écran bas (moins de 800 px), il reste en haut : centré,
+   il ne tiendrait plus dans l'écran avec le titre de sa carte. */
+@media (min-width: 1240px) and (min-height: 800px) {
+  .carte-haute .visuel { align-items: center; }
 }
 
-.details { margin-top: var(--respire); }
+/* « Et aussi » : six petites cartes */
+.aussi { margin-top: 48px; }
+.defil { margin-top: 20px; }
 .vignettes { display: grid; gap: 16px; }
 /* Deux rangées : l'image prend ce qui reste au-dessus de la légende, sans jamais descendre dessus. */
-.vig { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 20px; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgba(90, 60, 10, .06), 0 16px 34px -26px rgba(90, 60, 10, .35); }
-.vig > p { font-size: 17px; font-weight: 650; line-height: 1.25; max-width: 24ch; }
+.vig { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 18px; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgba(90, 60, 10, .06), 0 16px 34px -26px rgba(90, 60, 10, .35); }
+.vig > p { font-size: 16px; font-weight: 650; line-height: 1.3; max-width: 26ch; }
 /* En flex, la hauteur de l'image (max-height: 100 %) se règle sur celle de la place : en grille, elle l'ignorait. */
 .vig-app { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; height: 100%; }
 .vig-app > img { width: auto; max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 12px 22px -14px rgba(10, 18, 34, .45); }
 .v-rappel { background: var(--encre); color: #fff; }
-
 .duo { display: grid; place-items: start center; overflow: hidden; min-height: 0; }
-.duo-tel { --pw: 150px; --ombre: 90, 60, 10; }
+.duo-tel { --pw: 140px; --ombre: 90, 60, 10; }
 .duo-tel .tel-ecran img { position: absolute; inset: 0; }
 /* La diagonale : un masque en dégradé de 1,5 px (un clip-path la dessinait en escalier). */
 .duo-clair {
   -webkit-mask: linear-gradient(to top left, #000 calc(50% - .75px), transparent calc(50% + .75px)) 0 0 / 100% 62% no-repeat, linear-gradient(#000, #000) 0 100% / 100% 38.2% no-repeat;
   mask: linear-gradient(to top left, #000 calc(50% - .75px), transparent calc(50% + .75px)) 0 0 / 100% 62% no-repeat, linear-gradient(#000, #000) 0 100% / 100% 38.2% no-repeat;
 }
-
 .notif { width: 100%; display: grid; grid-template-columns: 30px 1fr; align-items: center; column-gap: 10px; row-gap: 10px; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, .1); }
 .notif-ic { width: 30px; height: 30px; padding: 3px; border-radius: 8px; background: var(--encre); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
 .notif-t { display: flex; justify-content: space-between; gap: 8px; min-width: 0; font-size: 14px; color: var(--brume); white-space: nowrap; }
@@ -361,66 +333,74 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .devises { container-type: inline-size; }
 .devises span { display: block; white-space: pre; font: 680 min(13cqi, 40px) / 1.05 var(--police-titre); font-variation-settings: 'wdth' var(--chasse-titre); letter-spacing: -.01em; color: rgba(10, 18, 34, .5); }
 .devises b { font-weight: inherit; color: var(--encre); }
-
 .classeur { display: grid; grid-template-columns: 22px auto repeat(3, 1fr); width: 100%; border: 1px solid #c9d1c3; font: 500 11.5px/1.2 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #1d1d1d; background: #fff; }
 .classeur span { padding: 5px 5px; border-right: 1px solid #e1e5dd; border-bottom: 1px solid #e1e5dd; white-space: nowrap; text-align: right; }
 .classeur span:nth-child(5n + 2) { text-align: left; }
 .classeur .cl-c, .classeur .cl-r { background: #f1f3ef; color: #5f6b5a; text-align: center; font-size: 10.5px; }
 .classeur .cl-t { background: #1f6f43; color: #fff; font-weight: 700; }
-.defil { margin-top: 32px; }
 /* Téléphone et tablette : une rangée qu'on fait glisser du doigt. */
 @media (max-width: 899px) {
   .defil { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--marge); margin-inline: calc(-1 * var(--marge)); scrollbar-width: none; border-radius: 22px; }
   .defil::-webkit-scrollbar { display: none; }
   .defil:focus-visible { outline-offset: -3px; }
   .vignettes { grid-auto-flow: column; grid-auto-columns: min(74vw, 300px); padding: 6px var(--marge) 20px; width: max-content; }
-  .vig { scroll-snap-align: start; height: 320px; }
+  .vig { scroll-snap-align: start; height: 300px; }
 }
 @media (min-width: 900px) {
-  .vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 290px; gap: 20px; }
+  .vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 236px; gap: 16px; }
 }
 
-/* ── 9. Le fruit ── */
-.fruit-grille { display: grid; gap: 24px; justify-items: start; }
-.fruit-logo { width: 88px; height: 88px; overflow: visible; }
-.fruit-texte .texte { margin-top: 12px; }
-@media (min-width: 760px) {
-  .fruit-grille { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 36px; }
-  .fruit-logo { width: 96px; height: 96px; }
+/* ── 4. Confidentialité : une carte nuit ── */
+.prive-carte { display: grid; gap: 24px; padding: clamp(24px, 14px + 2.5vw, 44px); border-radius: 28px; background: radial-gradient(60% 90% at 85% 20%, #16233D 0%, rgba(22, 35, 61, 0) 70%), var(--encre); color: #fff; --focus: #fff; }
+.prive-texte .texte { margin-top: 14px; color: var(--brume); }
+.lien-fleche { margin-top: 12px; font-weight: 650; }
+/* Liens seuls sur leur ligne : 44 px de zone de toucher, par un remplissage qui ne déplace rien. */
+.lien-fleche a { padding-block: 13px; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* Les trois points, en rangées séparées d'un filet : ils occupent la hauteur du texte d'en face. */
+.points-grands { display: grid; gap: 0; font-size: clamp(17px, 16.12px + .2247vw, 19px); }
+.points-grands li { gap: 14px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .12); }
+.points-grands li:last-child { border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.points-grands svg { width: 26px; height: 26px; }
+@media (min-width: 900px) {
+  .prive-carte { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; column-gap: 56px; }
 }
 
-/* ── 10. Questions ── */
-.q-grille { display: grid; gap: 24px; }
+/* ── 5. Questions : le titre à gauche, les questions à droite ── */
+.q-grille { display: grid; gap: 20px; }
 .faq details { border-top: 1.5px solid rgba(10, 18, 34, .14); }
 .faq details:last-child { border-bottom: 1.5px solid rgba(10, 18, 34, .14); }
-.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 44px; padding: 14px 4px; font-size: clamp(17px, 16.12px + .2247vw, 19px); font-weight: 650; line-height: 1.3; transition: color .15s; }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 44px; padding: 13px 4px; font-size: clamp(17px, 16.12px + .2247vw, 19px); font-weight: 650; line-height: 1.3; transition: color .15s; }
 .faq summary::-webkit-details-marker { display: none; }
-@media (hover: hover) { .faq summary:hover { color: #3a4458; } }
+@media (hover: hover) { .faq summary:hover { color: var(--gris-texte); } }
 .faq summary svg { flex: none; width: 22px; height: 22px; transition: transform .2s; }
 .faq details[open] summary svg { transform: rotate(45deg); }
-.faq details p { padding: 0 4px 20px; max-width: var(--mesure); }
+.faq details p { padding: 0 4px 18px; max-width: var(--mesure); color: var(--gris-texte); }
 @media (min-width: 900px) {
-  .q-grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: start; }
+  .q-grille { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 48px; align-items: start; }
 }
 
-/* ── 11. Dernier appel ── */
-.sortie { background: radial-gradient(60% 60% at 30% 30%, #FFD382 0%, rgba(255, 211, 130, 0) 70%), var(--or); }
-.sortie-grille { display: grid; gap: 28px; }
+/* ── 6. Sortie ── */
+.sortie { background: radial-gradient(50% 80% at 20% 0%, #16233D 0%, rgba(22, 35, 61, 0) 70%), var(--encre); }
+.sortie-grille { display: grid; gap: 20px; align-items: start; }
 .sortie-grille > .titre { max-width: 520px; }
-.sortie .appel { margin-top: 0; }
-.sortie-sous { margin-top: 12px; font-weight: 550; }
-.adresse { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-family: var(--police-chiffres); font-weight: 600; font-size: 17px; }
-.copier { min-height: 44px; border: 1.5px solid var(--encre); background: none; border-radius: 999px; padding: 0 16px; font-family: var(--police-texte); font-weight: 650; font-size: 15px; cursor: pointer; transition: background-color .15s, color .15s; }
-.copier:hover { background: var(--encre); color: #fff; }
+.sortie .appel { margin-top: 22px; }
+.adresse { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-family: var(--police-chiffres); font-weight: 600; font-size: 17px; }
+.copier { min-height: 44px; border: 1.5px solid rgba(255, 255, 255, .5); background: none; border-radius: 999px; padding: 0 16px; font-family: var(--police-texte); font-weight: 650; font-size: 15px; cursor: pointer; transition: background-color .15s, color .15s; }
+.copier:hover { background: #fff; color: var(--encre); }
 .copie-ok { font-family: var(--police-texte); font-size: 15px; font-weight: 600; }
+.marque-note { display: flex; align-items: center; gap: 12px; margin-top: 24px; font-size: var(--t-petit); color: var(--brume); max-width: 34em; }
+.marque-note svg { width: 30px; height: 30px; flex: none; overflow: visible; }
 @media (min-width: 900px) {
-  .sortie-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: 48px; }
+  .sortie-grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; }
 }
 
 /* ── Pied de page ── */
-.pied { padding: calc(var(--respire) * .6) 0 40px; }
-.pied-grille { display: grid; gap: 20px; }
-.pied-mot { width: 120px; height: auto; color: #fff; overflow: visible; }
+.pied { padding: 0 0 40px; }
+.pied-grille { display: grid; gap: 20px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, .1); }
+/* Sur la page Confidentialité, le pied pose ses coins sur le texte crème : une marge haute, pas de filet. */
+.pied.feuille { padding-top: calc(var(--respire) * .7); }
+.pied.feuille .pied-grille { padding-top: 0; border-top: 0; }
+.pied-mot { width: 112px; height: auto; color: #fff; overflow: visible; }
 /* Liens du pied : même remplissage (44 px), et assez d'écart entre deux rangées pour que leurs zones ne se touchent pas. */
 .pied-liens { display: flex; flex-wrap: wrap; gap: 24px 28px; font-weight: 600; }
 .pied-liens a { padding-block: 13px; text-underline-offset: 4px; }
@@ -428,18 +408,19 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 @media (min-width: 900px) { .pied-grille { grid-template-columns: auto 1fr; align-items: center; } .pied-liens { justify-content: flex-end; } .pied-note { grid-column: 1 / -1; } }
 
 /* ── Confidentialité et 404 ── */
-.page-texte { padding-top: calc(76px + var(--respire) * .6); }
-.page-texte .titre { max-width: 760px; }
-.page-texte .grille > :not(.titre) { max-width: 34em; }
-.chapeau { margin-top: 24px; font-size: clamp(18px, 16.25px + .449vw, 22px); font-weight: 560; line-height: 1.4; }
-.en-bref { margin-top: 24px; padding: 20px 22px; border-radius: 20px; background: #fff; box-shadow: 0 16px 34px -26px rgba(90, 60, 10, .35); }
-.page-texte h2 { margin-top: 40px; font: 680 clamp(21px, 18.8px + .562vw, 26px) / 1.15 var(--police-titre); font-variation-settings: 'wdth' var(--chasse-titre); letter-spacing: -.01em; text-wrap: balance; }
-.page-texte h2 + p { margin-top: 10px; }
-.page-texte a { text-underline-offset: 4px; }
+.page-tete { padding: 104px 0 calc(var(--respire) * .7 + var(--rayon)); background: radial-gradient(50% 80% at 80% 10%, #16233D 0%, rgba(22, 35, 61, 0) 70%), var(--encre); }
+.page-tete .titre { max-width: 760px; }
+.chapeau { margin-top: 20px; max-width: 34em; color: var(--brume); font-size: clamp(18px, 16.25px + .449vw, 22px); font-weight: 560; line-height: 1.4; }
+.page-corps .grille > * { max-width: 34em; }
+.en-bref { padding: 20px 22px; border-radius: 20px; background: #fff; box-shadow: 0 16px 34px -26px rgba(90, 60, 10, .35); }
+.page-corps h2 { margin-top: 40px; font: 680 clamp(21px, 18.8px + .562vw, 26px) / 1.15 var(--police-titre); font-variation-settings: 'wdth' var(--chasse-titre); letter-spacing: -.01em; text-wrap: balance; }
+.page-corps h2 + p { margin-top: 10px; }
+.page-corps a { text-underline-offset: 4px; }
 .maj { margin-top: 40px; color: rgba(10, 18, 34, .7); font-size: var(--t-petit); }
-.introuvable { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; padding: calc(76px + var(--respire) * .4) 0 var(--respire); background: radial-gradient(70% 70% at 70% 40%, #FFD382 0%, rgba(255, 211, 130, 0) 70%), var(--or); }
+.introuvable { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; padding: 104px 0 var(--respire); background: radial-gradient(60% 70% at 70% 40%, #16233D 0%, rgba(22, 35, 61, 0) 70%), var(--encre); }
 .introuvable .titre { max-width: 640px; }
-.introuvable-sous { margin-top: 18px; font-size: var(--t-h3); font-weight: 600; line-height: 1.3; }
+.introuvable-sous { margin-top: 18px; font-size: var(--t-h3); font-weight: 600; line-height: 1.3; color: var(--brume); }
+.introuvable .appel { margin-top: 28px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -1,6 +1,6 @@
 // HOTU, page de présentation. Aucune dépendance, aucun stockage, aucun appel réseau.
-// Ce qui bouge, et rien d'autre : la barre du haut, les anneaux de la méthode (une fois), les films de l'app
-// (une fois chacun, jamais deux à la fois). Sans script, la page est complète et immobile.
+// Ce qui bouge, et rien d'autre : la barre du haut et les films de l'app (une fois chacun, jamais deux à la fois).
+// Sans script, la page est complète et immobile.
 (function () {
   'use strict';
   var html = document.documentElement;
@@ -29,23 +29,6 @@
       if (r.top <= 1 && r.bottom > 1) { c = sections[i].getAttribute('data-couleur'); break; }
     }
     if (c && c !== couleurActuelle) { couleurActuelle = c; meta.setAttribute('content', c); }
-  }
-
-  // ── Les anneaux de la méthode : leurs arcs se dessinent une fois, quand ils entrent dans l'écran ──
-  // Seuls ceux qui sont encore sous l'écran attendent (« attend », site.css) : rien de visible ne disparaît.
-  if (!calme && avecIO) {
-    var attente = $$('.temps').filter(function (li) { return li.getBoundingClientRect().top > window.innerHeight; });
-    var ioAnneaux = new IntersectionObserver(function (entrees) {
-      var k = 0; // ceux qui entrent ensemble se suivent de 0,13 s (quatre anneaux : 1 s en tout)
-      entrees.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        e.target.style.setProperty('--d', (k++ * 0.13).toFixed(2) + 's');
-        e.target.classList.remove('attend');
-        e.target.classList.add('trace');
-        ioAnneaux.unobserve(e.target);
-      });
-    }, { rootMargin: '0px 0px -12% 0px' });
-    attente.forEach(function (li) { li.classList.add('attend'); ioAnneaux.observe(li); });
   }
 
   // ── Films : l'image fixe d'abord, pour tous. Un film part quand son téléphone est bien visible (60 % ; celui du
@@ -82,7 +65,7 @@
     v.addEventListener('play', function () { majBouton(fig); });
     v.addEventListener('pause', function () { arret(fig); });
     v.addEventListener('ended', function () { arret(fig); });
-    v.addEventListener('error', function () { v.remove(); b.remove(); fig.video = fig.bouton = null; fig.sansFilm = true; arret(fig); }, true);
+    v.addEventListener('canplay', function () { if (fig.lent) { fig.lent = false; chercher(); } });    v.addEventListener('error', function () { v.remove(); b.remove(); fig.video = fig.bouton = null; fig.sansFilm = true; arret(fig); }, true);
     v.src = fig.getAttribute('data-film');
     $('.tel-ecran', fig).appendChild(v);
     // Pastille ronde, hors de l'écran du téléphone ; cachée jusqu'à la première image jouée.
@@ -99,13 +82,17 @@
     if (enCours && enCours !== fig && enCours.video) enCours.video.pause();
     enCours = fig;
     if (v.ended || v.currentTime > 0) v.currentTime = 0;
+    // Un film qui n'arrive pas (réseau lent) rend la place au bout de 3 s : un autre téléphone visible peut jouer.
+    // Il retentera sa chance quand il pourra jouer (« canplay »).
+    clearTimeout(fig.delai);
+    fig.delai = setTimeout(function () { if (enCours === fig && !fig.classList.contains('joue')) { fig.lent = true; v.pause(); } }, 3000);
     v.play().catch(function (err) {
       if (err && err.name === 'NotAllowedError') fig.vu = true; // lecture refusée par le navigateur : l'image fixe reste
       fig.classList.remove('joue'); if (enCours === fig) enCours = null; majBouton(fig);
     });
   }
   // Un film pas encore vu, bien visible, et rien d'autre qui joue : il part s'il est toujours là 0,4 s plus tard.
-  function pret(fig) { return !fig.vu && !fig.sansFilm && fig.ratio >= seuil(fig); }
+  function pret(fig) { return !fig.vu && !fig.sansFilm && !fig.lent && fig.ratio >= seuil(fig); }
   function chercher() {
     if (enCours) return;
     figures.forEach(function (fig) {
