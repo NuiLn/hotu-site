@@ -48,36 +48,47 @@
     attente.forEach(function (li) { li.classList.add('attend'); ioAnneaux.observe(li); });
   }
 
-  // ── Films : l'image fixe d'abord, pour tous. Chaque film se joue une seule fois, quand son téléphone est
-  //    bien visible (60 % ; celui du premier écran, après le chargement), puis rend la place à l'image fixe.
-  //    Jamais deux à la fois. Le bouton met en pause, puis propose de revoir. Rien en mouvement réduit,
-  //    ni en économie de données. ──
+  // ── Films : l'image fixe d'abord, pour tous. Un film part quand son téléphone est bien visible (60 % ; celui du
+  //    premier écran : 30 %, après le chargement) et l'est encore 0,4 s plus tard : pas pendant un défilement rapide.
+  //    Il ne compte pour « vu » que s'il est allé au bout, ou si le visiteur l'a mis en pause ; interrompu parce
+  //    qu'il sort de l'écran, il repartira du début la prochaine fois. Jamais deux à la fois. Le bouton paraît à la
+  //    première image jouée ; il met en pause, puis propose de revoir. Rien en mouvement réduit, ni en économie
+  //    de données. ──
   var eco = !!(navigator.connection && navigator.connection.saveData);
-  var enCours = null;
+  var enCours = null, figures = [];
   var ICONE_PAUSE = '<path d="M9 6v12M15 6v12"/>', ICONE_REVOIR = '<use href="#boucle"/>';
   function seuil(fig) { return fig.classList.contains('tel-hero') ? 0.3 : 0.6; }
+  // Le nom du bouton dit ce que fera un clic : mettre en pause ce qui joue (ou va jouer), sinon revoir.
   function majBouton(fig) {
     var b = fig.bouton, joue = fig.video && !fig.video.paused;
     b.setAttribute('aria-label', (joue ? 'Mettre en pause le film ' : 'Revoir le film ') + fig.getAttribute('data-nom'));
     $('svg', b).innerHTML = joue ? ICONE_PAUSE : ICONE_REVOIR;
   }
+  // Pause ou fin (certains navigateurs n'émettent que « ended ») : l'image fixe revient en fondu, la place se libère.
+  function arret(fig) {
+    if (fig.video && fig.video.ended) fig.vu = true;
+    fig.classList.remove('joue');
+    if (enCours === fig) enCours = null;
+    if (fig.bouton) majBouton(fig);
+    chercher();
+  }
   function preparer(fig) {
     if (fig.video || fig.sansFilm) return;
-    var v = document.createElement('video');
+    var v = document.createElement('video'), b = document.createElement('button');
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.className = 'film';
-    // Le film paraît en fondu quand il joue ; à la pause comme à la fin, il rend l'image fixe en fondu.
-    v.addEventListener('playing', function () { fig.classList.add('joue'); majBouton(fig); });
-    v.addEventListener('pause', function () { fig.classList.remove('joue'); if (enCours === fig) enCours = null; majBouton(fig); });
-    v.addEventListener('error', function () { v.remove(); b.remove(); fig.classList.remove('joue'); fig.video = null; fig.sansFilm = true; if (enCours === fig) enCours = null; }, true);
+    v.addEventListener('playing', function () { fig.classList.add('joue'); b.hidden = false; majBouton(fig); });
+    v.addEventListener('play', function () { majBouton(fig); });
+    v.addEventListener('pause', function () { arret(fig); });
+    v.addEventListener('ended', function () { arret(fig); });
+    v.addEventListener('error', function () { v.remove(); b.remove(); fig.video = fig.bouton = null; fig.sansFilm = true; arret(fig); }, true);
     v.src = fig.getAttribute('data-film');
     $('.tel-ecran', fig).appendChild(v);
-    // Le bouton paraît à la première lecture : pastille ronde, hors de l'écran du téléphone.
-    var b = document.createElement('button');
+    // Pastille ronde, hors de l'écran du téléphone ; cachée jusqu'à la première image jouée.
     b.type = 'button'; b.className = 'film-bouton'; b.hidden = true;
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>';
-    b.addEventListener('click', function () { if (v.paused) lancer(fig); else v.pause(); });
+    b.addEventListener('click', function () { if (v.paused) lancer(fig); else { fig.vu = true; v.pause(); } });
     fig.appendChild(b);
     fig.video = v; fig.bouton = b;
     majBouton(fig);
@@ -86,20 +97,31 @@
     preparer(fig);
     var v = fig.video; if (!v) return;
     if (enCours && enCours !== fig && enCours.video) enCours.video.pause();
-    enCours = fig; fig.vu = true; fig.bouton.hidden = false;
+    enCours = fig;
     if (v.ended || v.currentTime > 0) v.currentTime = 0;
-    v.play().catch(function () { fig.classList.remove('joue'); if (enCours === fig) enCours = null; majBouton(fig); });
+    v.play().catch(function (err) {
+      if (err && err.name === 'NotAllowedError') fig.vu = true; // lecture refusée par le navigateur : l'image fixe reste
+      fig.classList.remove('joue'); if (enCours === fig) enCours = null; majBouton(fig);
+    });
+  }
+  // Un film pas encore vu, bien visible, et rien d'autre qui joue : il part s'il est toujours là 0,4 s plus tard.
+  function pret(fig) { return !fig.vu && !fig.sansFilm && fig.ratio >= seuil(fig); }
+  function chercher() {
+    if (enCours) return;
+    figures.forEach(function (fig) {
+      if (pret(fig) && !fig.attente) fig.attente = setTimeout(function () { fig.attente = 0; if (!enCours && pret(fig)) lancer(fig); }, 400);
+    });
   }
   if (!calme && !eco && avecIO) {
-    var figures = $$('[data-film]');
-    // Lecture : au seuil de visibilité, une seule fois ; un film qui sort de l'écran s'arrête,
-    // et celui qui arrive prend la place de celui qui jouait encore (lancer).
+    figures = $$('[data-film]');
     var ioVue = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (e) {
-        var fig = e.target, r = e.intersectionRatio;
-        if (fig.video && !fig.video.paused && r < 0.3) fig.video.pause();
-        else if (!fig.vu && r >= seuil(fig)) lancer(fig);
+        var fig = e.target; fig.ratio = e.intersectionRatio;
+        if (fig.ratio < seuil(fig)) { clearTimeout(fig.attente); fig.attente = 0; }
+        // Sorti de l'écran pendant sa lecture : il s'arrête, et repartira du début (s'il n'était pas déjà vu).
+        if (fig.ratio < 0.3 && fig.video && !fig.video.paused) fig.video.pause();
       });
+      chercher();
     }, { threshold: [0, 0.3, 0.6] });
     // Chargement : un peu avant que le téléphone n'arrive à l'écran.
     var ioCharge = new IntersectionObserver(function (entrees) {
@@ -107,7 +129,7 @@
     }, { rootMargin: '0px 0px 25% 0px' });
     // Tout commence après le chargement de la page : le film du premier écran ne la ralentit pas.
     window.addEventListener('load', function () {
-      setTimeout(function () { figures.forEach(function (fig) { ioCharge.observe(fig); ioVue.observe(fig); }); }, 300);
+      figures.forEach(function (fig) { ioCharge.observe(fig); ioVue.observe(fig); });
     });
   }
 

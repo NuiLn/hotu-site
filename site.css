@@ -22,34 +22,26 @@
   font-display: swap;
 }
 
-/* Replis des titres, si la police n'arrive pas : même hauteur de ligne, pour que rien ne saute. */
+/* Repli des titres, le temps que la police arrive : Arial Bold (Windows, Mac, iPhone ; Liberation Sans et Arimo, de
+   mêmes largeurs, ailleurs), réduite pour que chaque titre ait la largeur qu'il aura en HOTU Titre (wdth 88) : même
+   nombre de lignes, rien ne saute (mesuré par scripts/site/page/secours.mjs). Roboto Bold (Android) est 2 % plus
+   étroite : à peu près juste. Si --chasse-titre change, refaire la mesure. Hauteurs : celles de Roboto Flex. */
 @font-face {
   font-family: "HOTU Titre secours";
-  src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"),
-       local("HelveticaNeue-CondensedBold"), local("Helvetica Neue Condensed Bold"),
-       local("Roboto Condensed Bold"), local("RobotoCondensed-Bold");
-  font-weight: 100 1000;
-  font-stretch: 25% 151%;
-  size-adjust: 73.31%;
-  ascent-override: 126.54%;
-  descent-override: 33.31%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "HOTU Titre secours large";
   src: local("Arial Bold"), local("Arial-BoldMT"),
-       local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"),
+       local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+       local("Arimo Bold"), local("Arimo-Bold"),
        local("Roboto Bold"), local("Roboto-Bold");
   font-weight: 100 1000;
   font-stretch: 25% 151%;
-  size-adjust: 60.12%;
-  ascent-override: 154.32%;
-  descent-override: 40.61%;
+  size-adjust: 84.83%;
+  ascent-override: 109.36%;
+  descent-override: 28.78%;
   line-gap-override: 0%;
 }
 
 :root {
-  --police-titre: 'HOTU Titre', 'HOTU Titre secours', 'HOTU Titre secours large', sans-serif;
+  --police-titre: 'HOTU Titre', 'HOTU Titre secours', sans-serif;
   --police-texte: 'HOTU Texte', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   /* Montants, heure, adresse : chiffres à chasse fixe. */
   --police-chiffres: var(--police-texte);
@@ -146,7 +138,7 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
   height: 56px; padding: 0 6px 0 10px; border-radius: 999px; color: var(--encre);
   transition: background-color .35s, color .35s, box-shadow .35s;
 }
-.marque { display: block; padding: 6px 4px; border-radius: 10px; --fruit-or: #FFF1CC; }
+.marque { display: flex; align-items: center; min-height: 44px; padding: 6px 4px; border-radius: 10px; --fruit-or: #FFF1CC; }
 .marque-mot { width: 92px; height: auto; overflow: visible; }
 .f-or { stroke: var(--fruit-or, url(#d-or)); }
 .barre-liens { display: none; margin-left: auto; gap: 6px; }
@@ -326,7 +318,8 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .z-la circle { stroke: var(--lagon); } .z-em circle { stroke: var(--em); } .z-or circle { stroke: var(--or-profond); }
 .prive-texte { margin-top: 28px; }
 .lien-fleche { margin-top: 14px; font-weight: 650; }
-.lien-fleche a { text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* Liens seuls sur leur ligne : 44 px de zone de toucher, par un remplissage qui ne déplace rien. */
+.lien-fleche a { padding-block: 13px; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 @media (min-width: 760px) {
   /* Le titre, le texte et le lien à gauche ; les trois zéros en rangée, à droite. */
   .prive-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "titre zeros" "texte zeros" "lien zeros"; grid-template-rows: auto auto 1fr; column-gap: 48px; }
@@ -363,9 +356,10 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .notif-t b { color: #fff; font-weight: 650; }
 .notif-t i { font-style: normal; font-family: var(--police-chiffres); font-variant-numeric: tabular-nums; font-size: 13px; }
 .notif-m { grid-column: 1 / -1; font-size: 17px; font-weight: 600; line-height: 1.25; }
-/* Les devises : le franc Pacifique à pleine encre. */
-.devises { container-type: inline-size; align-items: flex-start; }
-.devises span { display: block; white-space: pre; font: 680 24cqi / .95 var(--police-titre); font-variation-settings: 'wdth' var(--chasse-titre); letter-spacing: -.02em; color: rgba(10, 18, 34, .35); }
+/* Les devises : le franc Pacifique à pleine encre, les autres à demi (3,5 pour 1 sur le blanc) ; 40 px au plus,
+   centrées comme le contenu des autres cartes. */
+.devises { container-type: inline-size; }
+.devises span { display: block; white-space: pre; font: 680 min(13cqi, 40px) / 1.05 var(--police-titre); font-variation-settings: 'wdth' var(--chasse-titre); letter-spacing: -.01em; color: rgba(10, 18, 34, .5); }
 .devises b { font-weight: inherit; color: var(--encre); }
 
 .classeur { display: grid; grid-template-columns: 22px auto repeat(3, 1fr); width: 100%; border: 1px solid #c9d1c3; font: 500 11.5px/1.2 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #1d1d1d; background: #fff; }
@@ -427,8 +421,9 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .pied { padding: calc(var(--respire) * .6) 0 40px; }
 .pied-grille { display: grid; gap: 20px; }
 .pied-mot { width: 120px; height: auto; color: #fff; overflow: visible; }
-.pied-liens { display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 600; }
-.pied-liens a { text-underline-offset: 4px; }
+/* Liens du pied : même remplissage (44 px), et assez d'écart entre deux rangées pour que leurs zones ne se touchent pas. */
+.pied-liens { display: flex; flex-wrap: wrap; gap: 24px 28px; font-weight: 600; }
+.pied-liens a { padding-block: 13px; text-underline-offset: 4px; }
 .pied-note { color: var(--brume); font-size: var(--t-petit); }
 @media (min-width: 900px) { .pied-grille { grid-template-columns: auto 1fr; align-items: center; } .pied-liens { justify-content: flex-end; } .pied-note { grid-column: 1 / -1; } }
 
