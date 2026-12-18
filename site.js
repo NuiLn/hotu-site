@@ -49,7 +49,9 @@
   // Le nom du bouton dit ce que fera un clic : mettre en pause ce qui joue (ou va jouer), sinon revoir.
   function majBouton(fig) {
     var b = fig.bouton, joue = fig.video && !fig.video.paused;
-    b.setAttribute('aria-label', (joue ? 'Mettre en pause le film ' : 'Revoir le film ') + fig.getAttribute('data-nom'));
+    var nom = (joue ? 'Mettre en pause le film ' : 'Revoir le film ') + fig.getAttribute('data-nom');
+    b.setAttribute('aria-label', nom);
+    b.title = nom; // le même mot au survol : l'icône seule ne suffisait pas à dire « revoir »
     $('svg', b).innerHTML = joue ? ICONE_PAUSE : ICONE_REVOIR;
   }
   // Pause ou fin (certains navigateurs n'émettent que « ended ») : l'image fixe revient en fondu, la place se libère.
