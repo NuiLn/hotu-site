@@ -25,22 +25,12 @@
 <link rel="preload" href="fonts/hotu-titre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hotu-texte.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<script>
- // Avant le premier rendu : « js » si les scripts tournent, « anim » si le visiteur accepte les animations.
- // Sans script, ou avec « réduire les animations », la page reste complète et immobile.
- (function () {
-  var h = document.documentElement, calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  h.className += calme ? ' js' : ' js anim';
-  // Si site.js ne se charge pas, on réaffiche tout ce que les apparitions avaient caché.
-  setTimeout(function () { if (!window.hotuPret) h.className = h.className.replace(/ ?js| ?anim/g, ''); }, 4000);
- })();
-</script>
 </head>
 <body>
 
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
-<!-- Dessins réutilisés : le fruit, le mot HOTU, la barre d’état des téléphones. -->
+<!-- Dessins réutilisés : le fruit, le mot HOTU, la barre d’état des téléphones, le plus des questions, l’icône « revoir ». -->
 <svg class="defs" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="d-or" gradientUnits="userSpaceOnUse" x1="108.44" y1="7.41" x2="120.78" y2="16.37"><stop offset="0" stop-color="#FFDB9E"/><stop offset="1" stop-color="#FFBE3D"/></linearGradient>
@@ -80,31 +70,29 @@
 <a href="#coffre">Le coffre</a>
 <a href="#questions">Questions</a>
 </nav>
-<a class="bouton bouton-petit" href="#sortie" data-t="Me prévenir"><span>Me prévenir</span></a>
+<a class="bouton bouton-petit" href="#sortie">Me prévenir</a>
 </div>
 </header>
 
 <main id="contenu">
 
-<!-- ══ 1. Premier écran (or) : il continue sans coupure dans la méthode ══ -->
+<!-- ══ 1. Premier écran (or) ══ -->
 <section class="sec hero" id="haut" data-couleur="#FFBE3D">
 <div class="grille hero-grille">
 <div class="hero-texte">
-<h1 class="titre" id="t-hero"><span class="l">Votre argent</span> <span class="l">commence</span> <span class="l">au coffre.</span></h1>
+<h1 class="titre">Votre argent commence au coffre.</h1>
 <p class="texte hero-sous">D’abord, vous mettez tout de côté. Ensuite, vous y prenez ce qu’il faut pour vivre.</p>
 <p class="appel">
-<a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci" data-t="Me prévenir de la sortie"><span>Me prévenir de la sortie</span></a>
+<a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci">Me prévenir de la sortie</a>
 </p>
 <p class="bientot">Bientôt sur Android et iPhone</p>
 </div>
 <div class="hero-tel">
-<!-- L’anneau ton sur ton, orienté par site.js : jamais derrière un petit texte. -->
-<svg class="arcs-fond hero-arcs" viewBox="-34 -34 68 68" aria-hidden="true" focusable="false">
-<g class="hero-arcs-tour">
-<path pathLength="1" d="M8.44 -24.59A26 26 0 0 1 20.78 -15.63" stroke="#FFE3A8"/>
-<path pathLength="1" d="M26 .43A26 26 0 0 1 8.44 24.59" stroke="#FFD07A"/>
-<path pathLength="1" d="M-8.44 24.59A26 26 0 0 1 -8.44 -24.59" stroke="#F7AC27"/>
-</g>
+<!-- L’anneau du logo, ton sur ton, immobile derrière le téléphone. -->
+<svg class="hero-arcs" viewBox="-34 -34 68 68" aria-hidden="true" focusable="false">
+<path d="M8.44 -24.59A26 26 0 0 1 20.78 -15.63" stroke="#FFE3A8"/>
+<path d="M26 .43A26 26 0 0 1 8.44 24.59" stroke="#FFD07A"/>
+<path d="M-8.44 24.59A26 26 0 0 1 -8.44 -24.59" stroke="#F7AC27"/>
 </svg>
 <figure class="tel tel-hero" data-film="films/accueil.mp4" data-nom="de l’accueil">
 <div class="tel-corps"><div class="tel-cadre"><div class="tel-ecran">
@@ -116,94 +104,78 @@
 </div>
 </section>
 
-<!-- ══ 2. La méthode : scène épinglée (or, puis nuit, puis la goutte lagon qui ouvre « Le loyer ») ══════════
-    Sans mouvement : la phrase sur fond doré, puis les quatre temps l'un sous l'autre, chacun avec son anneau fixe.
-    Avec mouvement : site.js épingle la scène et dessine l'anneau en fonction du défilement. -->
-<section class="sec methode" id="methode" data-couleur="#FFBE3D" aria-labelledby="t-habitude">
-<div class="scene">
-<svg class="scene-fond" aria-hidden="true" focusable="false">
-<defs><radialGradient id="scene-lueur" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD58A"/><stop offset="1" stop-color="#FFBE3D" stop-opacity="0"/></radialGradient></defs>
-<circle class="sf-or" fill="none" stroke="#FFBE3D"/>
-<circle class="sf-lueur" fill="none" stroke="url(#scene-lueur)"/>
-<circle class="sf-arc" data-nom="or" fill="none" stroke="#FFBE3D" stroke-linecap="round"/>
-<circle class="sf-arc" data-nom="retour" fill="none" stroke="#FFBE3D" stroke-linecap="round"/>
-<circle class="sf-arc" data-nom="emeraude" fill="none" stroke="#3BCF83" stroke-linecap="round"/>
-<circle class="sf-arc" data-nom="lagon" fill="none" stroke="#1CC3D7" stroke-linecap="round"/>
-</svg>
-<div class="cadre">
-<div class="accroche">
-<h2 class="titre" id="t-habitude"><span class="l">D’habitude,</span> <span class="l">on épargne</span> <span class="l">ce qui reste.</span></h2>
-<p class="accroche-sous">Et souvent, il ne reste rien.</p>
+<!-- ══ 2. La méthode (nuit) : la phrase, puis les quatre temps, chacun avec son anneau.
+    Avec mouvement, site.js dessine les arcs une fois, à leur entrée dans l’écran. ══ -->
+<section class="sec feuille nuit" id="methode" data-couleur="#0A1222" aria-labelledby="t-habitude">
+<div class="grille">
+<div class="tete">
+<h2 class="titre" id="t-habitude">D’habitude, on&nbsp;épargne ce qui reste.</h2>
+<p class="tete-sous">Et souvent, il ne reste rien.</p>
 </div>
-<div class="anneau-place" aria-hidden="true"></div>
-<p class="centre" aria-hidden="true"><span class="centre-n">320&#8239;000</span><span class="centre-dev">XPF</span><span class="centre-l">au coffre</span></p>
 <ol class="temps-liste">
-<li class="temps" data-t="1">
-<div class="mini"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16"/></g></svg><p class="mini-m"><span class="mini-v" aria-hidden="true"><b>320&#8239;000&nbsp;XPF</b> <span class="c-or">au coffre</span></span><span class="lecteur">320&#8239;000&nbsp;XPF au coffre.</span></p></div>
-<div class="temps-texte">
-<h3 class="titre" id="t-t1" data-kfixe="19.64"><span class="l">Tout arrive</span> <span class="l">au coffre.</span></h3>
+<li class="temps">
+<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="226.2 237.35" transform="rotate(-90 50 50)"/></g></svg>
+<p class="mini-m"><span class="mini-v" aria-hidden="true"><b>320&#8239;000&nbsp;XPF</b> <span class="c-or">au coffre</span></span><span class="lecteur">320&#8239;000&nbsp;XPF au coffre.</span></p>
+<h3 class="titre">Tout arrive au coffre.</h3>
 <p class="texte">Salaire, allocations, retraite&nbsp;: dès le premier jour, votre revenu est mis de&nbsp;côté.</p>
-</div>
 </li>
-<li class="temps" data-t="2">
-<div class="mini"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="95.64 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-width="11.16" stroke-dasharray="102.71 237.35" transform="rotate(95.46 50 50)"/></g></svg><p class="mini-m"><span class="mini-v" aria-hidden="true"><b>165&#8239;000&nbsp;XPF</b> <span class="c-lagon">pour vos besoins</span></span><span class="lecteur">165&#8239;000&nbsp;XPF pour vos besoins.</span></p></div>
-<div class="temps-texte">
-<h3 class="titre" id="t-t2" data-kfixe="19.64"><span class="l">Vous y prenez</span> <span class="l">de quoi vivre.</span></h3>
+<li class="temps">
+<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="95.64 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-width="11.16" stroke-dasharray="102.71 237.35" transform="rotate(95.46 50 50)"/></g></svg>
+<p class="mini-m"><span class="mini-v" aria-hidden="true"><b>165&#8239;000&nbsp;XPF</b> <span class="c-lagon">pour vos besoins</span></span><span class="lecteur">165&#8239;000&nbsp;XPF pour vos besoins.</span></p>
+<h3 class="titre">Vous y prenez de quoi vivre.</h3>
 <p class="texte">Loyer, courses, électricité&nbsp;: vous décidez du montant de chacun.</p>
-</div>
 </li>
-<li class="temps" data-t="3">
-<div class="mini"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="42.62 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-width="11.16" stroke-dasharray="39.09 237.35" transform="rotate(11.08 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-width="11.16" stroke-dasharray="102.71 237.35" transform="rotate(95.46 50 50)"/></g></svg><p class="mini-m"><span class="mini-v" aria-hidden="true"><b>75&#8239;000&nbsp;XPF</b> <span class="c-em">pour vos plaisirs</span></span><span class="lecteur">75&#8239;000&nbsp;XPF pour vos plaisirs.</span></p></div>
-<div class="temps-texte">
-<h3 class="titre" id="t-t3" data-kfixe="22.2"><span class="l">Et de quoi</span> <span class="l">profiter.</span></h3>
+<li class="temps">
+<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="42.62 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-width="11.16" stroke-dasharray="39.09 237.35" transform="rotate(11.08 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-width="11.16" stroke-dasharray="102.71 237.35" transform="rotate(95.46 50 50)"/></g></svg>
+<p class="mini-m"><span class="mini-v" aria-hidden="true"><b>75&#8239;000&nbsp;XPF</b> <span class="c-em">pour vos plaisirs</span></span><span class="lecteur">75&#8239;000&nbsp;XPF pour vos plaisirs.</span></p>
+<h3 class="titre">Et de quoi profiter.</h3>
 <p class="texte">Restaurants, week-ends, cadeaux&nbsp;: c’est prévu, donc sans remords.</p>
-</div>
 </li>
-<li class="temps" data-t="4">
-<div class="mini"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="49.59 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="0.95 237.35" transform="rotate(0 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-width="11.16" stroke-dasharray="35.91 237.35" transform="rotate(23.68 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-width="11.16" stroke-dasharray="97.97 237.35" transform="rotate(102.99 50 50)"/></g></svg><p class="mini-m"><span class="mini-v" aria-hidden="true"><b>+11&#8239;200&nbsp;XPF</b> <span class="c-or">de retour au coffre</span></span><span class="lecteur">11&#8239;200&nbsp;XPF de retour au coffre.</span></p></div>
-<div class="temps-texte">
-<h3 class="titre" id="t-t4" data-kfixe="19.64"><span class="l">Le mois finit,</span> <span class="l">le coffre grandit.</span></h3>
+<li class="temps">
+<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="49.59 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-width="11.16" stroke-dasharray="0.95 237.35" transform="rotate(0 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-width="11.16" stroke-dasharray="35.91 237.35" transform="rotate(23.68 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-width="11.16" stroke-dasharray="97.97 237.35" transform="rotate(102.99 50 50)"/></g></svg>
+<p class="mini-m"><span class="mini-v" aria-hidden="true"><b>+11&#8239;200&nbsp;XPF</b> <span class="c-or">de retour au coffre</span></span><span class="lecteur">11&#8239;200&nbsp;XPF de retour au coffre.</span></p>
+<h3 class="titre">Le mois finit, le&nbsp;coffre grandit.</h3>
 <p class="texte">Ce que vous n’avez pas dépensé y retourne, d’un toucher.</p>
-</div>
 </li>
 </ol>
 </div>
-</div>
 </section>
 
-<!-- ══ 3. Besoins (lagon) : avec mouvement, elle paraît dans la goutte (site.js) ══ -->
+<!-- ══ 3. Besoins (lagon) : texte à gauche, téléphone à droite ; les deux détails sous le texte ══ -->
 <section class="sec feuille besoins" id="besoins" data-couleur="#1CC3D7">
 <div class="grille chapitre">
 <div class="chapitre-texte">
-<h2 class="titre" id="t-besoins"><span class="l">Le loyer</span> <span class="l">se note</span> <span class="l">tout seul.</span></h2>
+<h2 class="titre">Le loyer se note tout seul.</h2>
 <p class="texte">Dites une fois ce qui revient chaque mois. Quand vous ouvrez HOTU, c’est déjà noté, à la bonne date.</p>
 </div>
 <div class="chapitre-tel">
-<!-- L'arc géant ton sur ton : la part lagon du fruit, qui passe derrière le téléphone. -->
 <figure class="tel" data-film="films/loyer.mp4" data-nom="du loyer">
+<!-- L’arc ton sur ton : la part lagon du fruit, derrière le téléphone. -->
 <svg class="arc-geant" viewBox="56 -12 88 88" aria-hidden="true" focusable="false"><path d="M91.56 56.59A26 26 0 0 1 91.56 7.41"/></svg>
 <div class="tel-corps"><div class="tel-cadre"><div class="tel-ecran">
 <img src="img/loyer.webp" width="402" height="874" loading="lazy" alt="HOTU s’ouvre et annonce&nbsp;: HOTU a noté «&nbsp;Loyer&nbsp;» le 5 décembre, −85&#8239;000&nbsp;XPF.">
 <span class="tel-etat" aria-hidden="true"><b>9:41</b><svg><use href="#etat"/></svg></span>
 </div></div></div>
 </figure>
-<figure class="extrait ex-1">
+</div>
+<div class="extraits">
+<figure class="extrait">
 <img src="img/detail-courses.webp" width="350" height="71" loading="lazy" alt="Courses&nbsp;: il reste 6&#8239;500&nbsp;XPF, tient jusqu’au 23.">
-<figcaption>Une catégorie part trop vite&nbsp;? HOTU vous le dit avant.</figcaption>
+<figcaption>Une catégorie part trop vite&nbsp;? HOTU vous le&nbsp;dit avant.</figcaption>
 </figure>
-<figure class="extrait ex-2">
+<figure class="extrait">
 <img src="img/detail-forfait.webp" width="344" height="197" loading="lazy" alt="Le forfait&nbsp;: 7&#8239;500&nbsp;XPF chaque mois, 90&#8239;000&nbsp;XPF par an, +500&nbsp;XPF depuis décembre.">
-<figcaption>Ce qu’un abonnement coûte en un an, et quand son prix monte.</figcaption>
+<figcaption>Ce qu’un abonnement coûte en un&nbsp;an, et quand son prix monte.</figcaption>
 </figure>
 </div>
 </div>
 </section>
 
-<!-- ══ 4. Plaisirs (émeraude) ══ -->
+<!-- ══ 4. Plaisirs (émeraude) : téléphone à gauche, texte à droite ══ -->
 <section class="sec feuille plaisirs" id="plaisirs" data-couleur="#3BCF83">
 <div class="grille chapitre chapitre-inverse">
 <div class="chapitre-texte">
-<h2 class="titre" id="t-plaisirs"><span class="l">4&#8239;000&nbsp;XPF</span> <span class="l">par jour.</span> <span class="l">Profitez.</span></h2>
+<h2 class="titre">4&#8239;000&nbsp;XPF par jour. Profitez.</h2>
 <p class="texte">HOTU vous dit ce que vous pouvez dépenser chaque jour jusqu’à la fin du mois. Vous notez un montant, une catégorie, et le chiffre suit.</p>
 </div>
 <div class="chapitre-tel">
@@ -218,11 +190,11 @@
 </div>
 </section>
 
-<!-- ══ 5. Le coffre (or) ══ -->
+<!-- ══ 5. Le coffre (or) : le chapitre, puis les projets, puis le chiffre de l’année ══ -->
 <section class="sec feuille coffre" id="coffre" data-couleur="#FFBE3D">
 <div class="grille chapitre">
 <div class="chapitre-texte">
-<h2 class="titre" id="t-noel"><span class="l">Noël est</span> <span class="l">déjà payé.</span></h2>
+<h2 class="titre">Noël est déjà payé.</h2>
 <p class="texte">L’assurance en mars, la rentrée en août, les cadeaux en décembre&nbsp;: dites-le une fois. HOTU met de côté la part de chaque mois.</p>
 </div>
 <div class="chapitre-tel">
@@ -232,7 +204,7 @@
 <img src="img/coffre-sombre.webp" width="402" height="874" loading="lazy" alt="Le coffre de HOTU&nbsp;: 409&#8239;000&nbsp;XPF dans le coffre, et les grosses dépenses de l’année.">
 <span class="tel-etat" aria-hidden="true"><b>9:41</b><svg><use href="#etat"/></svg></span>
 </div></div></div>
-<!-- Les grosses dépenses, agrandies et posées sur leurs lignes de l'écran (--y : centre de la ligne, en px de l'app). -->
+<!-- Les grosses dépenses, un peu agrandies et posées sur leurs lignes de l’écran (--y : centre de la ligne, en px de l’app). -->
 <span class="sur" style="--y: 591"><img src="img/detail-noel.webp" width="350" height="76" loading="lazy" alt="Noël, en décembre&nbsp;: 80&#8239;000&nbsp;XPF, encore 55&#8239;000&nbsp;XPF de côté."></span>
 <span class="sur" style="--y: 655"><img src="img/detail-assurance.webp" width="350" height="76" loading="lazy" alt="Assurance, en mars&nbsp;: 90&#8239;000&nbsp;XPF, 45&#8239;000&nbsp;XPF de côté."></span>
 <span class="sur" style="--y: 718.5"><img src="img/detail-rentree.webp" width="350" height="76" loading="lazy" alt="Rentrée, en août&nbsp;: 60&#8239;000&nbsp;XPF, 20&#8239;000&nbsp;XPF de côté."></span>
@@ -242,7 +214,7 @@
 
 <div class="grille projets">
 <div class="projets-texte">
-<h3 class="titre" id="t-projet"><span class="l">Un projet,</span> <span class="l">une photo,</span> <span class="l">une date.</span></h3>
+<h3 class="titre">Un projet, une photo, une date.</h3>
 <p class="texte">HOTU vous dit quand vous y serez.</p>
 </div>
 <ul class="cartes" aria-label="Deux objectifs dans HOTU">
@@ -252,19 +224,19 @@
 </div>
 
 <div class="grille chiffre">
-<p class="chiffre-n titre" id="t-chiffre" aria-hidden="true"><span class="l"><span class="compte" data-fin="960000">960&#8239;000</span>&#8239;XPF</span></p>
+<p class="chiffre-n" aria-hidden="true">960&#8239;000&#8239;XPF</p>
 <p class="chiffre-sous"><span class="lecteur">960&#8239;000&nbsp;XPF.</span> En un an, à 80&#8239;000&nbsp;XPF de côté chaque mois.</p>
 </div>
 </section>
 
-<!-- ══ 6. Le mois prochain (nuit, écran clair) ══ -->
+<!-- ══ 6. Le mois prochain (nuit, écran clair) : téléphone à gauche, texte à droite ══ -->
 <section class="sec feuille nuit mois" id="mois" data-couleur="#0A1222">
-<div class="grille mois-grille">
-<div class="mois-tete">
-<h2 class="titre titre-large" id="t-janvier"><span class="l">Janvier</span> <span class="l">tient.</span></h2>
-<p class="texte mois-texte">Un mois d’avance, HOTU vous dit si ça passe. Et s’il manque quelque chose, il est encore temps.</p>
+<div class="grille chapitre chapitre-inverse">
+<div class="chapitre-texte">
+<h2 class="titre">Janvier tient.</h2>
+<p class="texte">Un mois d’avance, HOTU vous dit si ça passe. Et s’il manque quelque chose, il est encore temps.</p>
 </div>
-<div class="chapitre-tel mois-tel">
+<div class="chapitre-tel">
 <figure class="tel tel-clair" data-film="films/janvier.mp4" data-nom="de janvier">
 <div class="tel-corps"><div class="tel-cadre"><div class="tel-ecran">
 <img src="img/janvier.webp" width="402" height="874" loading="lazy" alt="Dans HOTU, en thème clair, on passe de décembre à janvier&nbsp;: «&nbsp;Janvier tient&nbsp;», 80&#8239;000&nbsp;XPF iront au coffre, et ce qui est déjà prévu, dont le loyer, est compté.">
@@ -277,10 +249,10 @@
 </section>
 
 <!-- ══ 7. Vie privée (crème) ══ -->
-<section class="sec feuille creme prive" id="prive" data-couleur="#FFF7E8">
-<div class="grille">
-<h2 class="titre" id="t-prive"><span class="l">Vos chiffres</span> <span class="l">ne regardent</span> <span class="l">que vous.</span></h2>
-<!-- Trois zéros : trois anneaux, du même trait que l'anneau de la méthode (épaisseur 0,31 du rayon). -->
+<section class="sec feuille creme" id="prive" data-couleur="#FFF7E8">
+<div class="grille prive-haut">
+<h2 class="titre">Vos chiffres ne&nbsp;regardent que vous.</h2>
+<!-- Trois zéros : trois anneaux, du même trait que les anneaux de la méthode (épaisseur 0,31 du rayon). -->
 <ul class="zeros">
 <li class="z-la"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="43.29" fill="none" stroke-width="13.42"/></svg><span>Aucune banque<br> à relier</span></li>
 <li class="z-em"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="43.29" fill="none" stroke-width="13.42"/></svg><span>Aucun compte<br> à créer</span></li>
@@ -292,10 +264,10 @@
 
 <!-- ══ 8. Les détails (crème, suite) ══ -->
 <div class="grille details" id="details">
-<h2 class="titre" id="t-details"><span class="l">Tout est dans</span> <span class="l">les détails.</span></h2>
+<h2 class="titre">Tout est dans les détails.</h2>
 <div class="defil" role="region" aria-label="Les détails de HOTU, en six cartes" tabindex="0">
 <ul class="vignettes">
-<li class="vig v-theme">
+<li class="vig">
 <!-- Le même écran, coupé en diagonale : moitié sombre, moitié claire. -->
 <div class="duo" aria-hidden="true"><div class="tel duo-tel"><div class="tel-corps"><div class="tel-cadre"><div class="tel-ecran">
 <img src="img/portefeuille-sombre.webp" width="402" height="874" loading="lazy" alt="">
@@ -303,11 +275,11 @@
 </div></div></div></div></div>
 <p>Sombre ou clair.</p>
 </li>
-<li class="vig v-habitude">
+<li class="vig">
 <div class="vig-app"><img src="img/detail-historique.webp" width="350" height="330" loading="lazy" alt="Courses&nbsp;: 31&#8239;000&nbsp;XPF dépensés en décembre, 4&#8239;600&nbsp;XPF de moins que d’habitude à la même date."></div>
 <p>Ce mois-ci, comparé à vos&nbsp;habitudes.</p>
 </li>
-<li class="vig v-excel">
+<li class="vig">
 <div class="vig-app" aria-hidden="true">
 <!-- Les valeurs du vrai classeur exporté (octobre à décembre). -->
 <div class="classeur">
@@ -319,17 +291,17 @@
 <span class="cl-r">5</span><span>Au coffre</span><span>94&#8239;500</span><span>91&#8239;200</span><span>80&#8239;000</span>
 </div>
 </div>
-<p>Toute l’année dans un classeur Excel.</p>
+<p>Toute l’année dans un&nbsp;classeur Excel.</p>
 </li>
 <li class="vig v-rappel">
 <div class="vig-app" aria-hidden="true"><div class="notif"><svg class="notif-ic" viewBox="56 -22 88 88"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg><span class="notif-t"><b>HOTU</b><i>20:00</i></span><span class="notif-m">Rien noté aujourd’hui&nbsp;?</span></div></div>
 <p>Le soir, un mot si rien n’est noté.</p>
 </li>
-<li class="vig v-paie">
+<li class="vig">
 <div class="vig-app" aria-hidden="true"><img src="img/detail-jours.webp" width="350" height="226" loading="lazy" alt=""></div>
 <p>Votre mois peut commencer le jour de la&nbsp;paie.</p>
 </li>
-<li class="vig v-devise">
+<li class="vig">
 <div class="vig-app devises" aria-hidden="true"><span><b>XPF</b> €</span><span>$ CHF</span></div>
 <p>Franc Pacifique, euro, dollar américain ou franc&nbsp;suisse.</p>
 </li>
@@ -338,32 +310,21 @@
 </div>
 </section>
 
-<!-- ══ 9. Le fruit (nuit) : les trois arcs se rejoignent ══ -->
-<section class="sec feuille nuit fruit" id="porter" data-couleur="#0A1222">
-<div class="fruit-scene">
-<svg class="fruit-dessin" aria-hidden="true" focusable="false">
-<g class="fruit-g">
-<path class="fa" data-a="-71.06,-36.95" fill="none" stroke="url(#d-or)" stroke-linecap="round"/>
-<path class="fa" data-a="0.95,71.06" fill="none" stroke="url(#d-em)" stroke-linecap="round"/>
-<path class="fa" data-a="108.94,251.06" fill="none" stroke="url(#d-la)" stroke-linecap="round"/>
-<path class="ff" d="M101.6 -1.2Q111.19 -3.6 111.88 -13.46Q102.3 -11.06 101.6 -1.2Z" fill="url(#d-fe)"/>
-<path class="ff" d="M98.4 -1.2Q98.12 -8.54 90.94 -10.09Q91.22 -2.75 98.4 -1.2Z" fill="url(#d-fe)"/>
-</g>
-</svg>
-<div class="fruit-cadre">
-<svg class="fruit-fixe" viewBox="56 -22 88 88" aria-hidden="true" focusable="false"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg>
+<!-- ══ 9. Le fruit (nuit) ══ -->
+<section class="sec feuille nuit" id="porter" data-couleur="#0A1222">
+<div class="grille fruit-grille">
+<svg class="fruit-logo" viewBox="56 -22 88 88" aria-hidden="true" focusable="false"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg>
 <div class="fruit-texte">
-<h2 class="titre" id="t-fruit"><span class="l">Porter</span> <span class="l">ses fruits.</span></h2>
+<h2 class="titre">Porter ses fruits.</h2>
 <p class="texte">C’est ce que veut dire «&nbsp;hotu&nbsp;» en reo tahiti. C’est tout ce qu’on souhaite à votre argent.</p>
-</div>
 </div>
 </div>
 </section>
 
 <!-- ══ 10. Questions (crème) ══ -->
-<section class="sec feuille creme questions" id="questions" data-couleur="#FFF7E8">
+<section class="sec feuille creme" id="questions" data-couleur="#FFF7E8">
 <div class="grille q-grille">
-<h2 class="titre" id="t-questions"><span class="l">Vos questions.</span></h2>
+<h2 class="titre">Vos questions.</h2>
 <div class="faq">
 <details><summary>Mon argent change-t-il de place&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Non. Il reste sur votre compte, à votre banque. Le coffre de HOTU est une façon de compter&nbsp;: il vous montre ce qui est à garder et ce que vous pouvez dépenser.</p></details>
 <details><summary>Faut-il relier ma banque&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Non, jamais. Vous notez vos dépenses vous-même, en quelques touchers. Ce qui revient chaque mois se note sans vous.</p></details>
@@ -377,11 +338,10 @@
 
 <!-- ══ 11. Dernier appel (or) ══ -->
 <section class="sec feuille sortie" id="sortie" data-couleur="#FFBE3D">
-<svg class="sortie-mot" viewBox="0 -22 268 88" aria-hidden="true" focusable="false"><use href="#lettres" x="0" y="-22" width="268" height="88"/><g fill="none" stroke-width="12" stroke-linecap="round"><path d="M108.44 7.41A26 26 0 0 1 120.78 16.37"/><path d="M126 32.43A26 26 0 0 1 108.44 56.59"/><path d="M91.56 56.59A26 26 0 0 1 91.56 7.41"/></g></svg>
 <div class="grille sortie-grille">
-<h2 class="titre" id="t-sortie"><span class="l">Et si le mois</span> <span class="l">prochain</span> <span class="l">commençait</span> <span class="l">au coffre&nbsp;?</span></h2>
-<div class="sortie-appel">
-<p class="appel"><a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci" data-t="Me prévenir de la sortie"><span>Me prévenir de la sortie</span></a></p>
+<h2 class="titre">Et si le mois prochain commençait au coffre&nbsp;?</h2>
+<div>
+<p class="appel"><a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci">Me prévenir de la sortie</a></p>
 <p class="sortie-sous">Un seul message, le jour de la&nbsp;sortie.</p>
 <p class="adresse"><span id="adresse">contact@hotubudget.com</span> <button class="copier" type="button" data-copie="contact@hotubudget.com">Copier l’adresse</button><span class="copie-ok" role="status"></span></p>
 </div>
