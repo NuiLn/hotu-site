@@ -1,44 +1,53 @@
-// HOTU, « Comment ça marche » : un anneau qui raconte un mois, en quatre étapes.
-// Autonome : aucune dépendance, aucune variable globale, aucun stockage, aucune requête.
-// L'animation est une fonction pure du temps : etat(t) donne tout ce qui s'affiche à l'instant t (en ms), ecrire()
-// le pose dans la page, et l'horloge ne fait qu'avancer t. Le balisage de départ est l'état final : sans script, ou
-// avec « réduire les animations », c'est lui qu'on voit, immobile ; le script pose l'affiche, puis joue une fois
-// quand la moitié de la scène est à l'écran depuis 0,4 s.
-// Sur la racine : la classe « joue » pendant la lecture, les événements « parcours:debut » et « parcours:fin »
-// (ils remontent), et racine.parcours = { duree, etapes, etat(t), placer(t), jouer(depuis), pause(), lit() }.
+// HOTU, « Comment ça marche » : l'anneau de HOTU raconte un mois en quatre étapes, que le visiteur fait avancer.
+// Depuis le haut, dans le sens des aiguilles : Épargne (or), Plaisirs (vert), Besoins (lagon), comme dans l'app.
+// Tons de l'app : plein = dépensé, clair = pas encore dépensé. Aucune dépendance, aucune variable globale, aucun
+// stockage, aucune requête.
+//
+// Principe : l'animation est une fonction pure de l'étape et du temps. etat(n, t) donne tout ce qui s'affiche à
+// l'instant t (en ms) de l'étape n (1 à 4) ; ecrire() le pose dans la page (seul écrivain) ; l'horloge ne fait
+// qu'avancer t. etat(n, 0) est l'état de fin de l'étape n − 1 ; etat(1, 0) est le départ (anneau vide).
+// Entrer dans une étape, c'est la jouer, puis tout s'arrête et attend le visiteur. Seule exception : la première
+// arrivée du dessin à l'écran (60 % visibles depuis 0,5 s) joue l'étape 1 une fois.
+// Invariant, à chaque image : Épargne + Besoins + Plaisirs + déjà dépensé (+ le salaire pas encore arrivé, à
+// l'étape 1) = 320 000 XPF, en montants entiers. Les longueurs des arcs suivent les montants.
+//
+// Interface, sur la racine #parcours :
+//   racine.parcours = {
+//     durees        [d1, d2, d3, d4], durée de chaque étape (ms)
+//     etape()       l'étape affichée (1 à 4)
+//     temps()       le temps t dans cette étape
+//     etat(n, t)    l'état complet (fonction pure) ; argent(n, t) : seulement les montants
+//     placer(n, t)  pose l'étape n à l'instant t, immobile (pour les outils de contrôle)
+//     aller(n, o)   va à l'étape n et la joue ; o = { anime: false } : directement l'état de fin
+//     pause()       arrête une étape en cours sur son état de fin (le visiteur relance un film) ; ne reprend pas seule
+//     lit()         vrai pendant qu'une étape se joue
+//   }
+// Pendant qu'une étape se joue : la classe « joue » sur la racine ; les événements « parcours:debut » et
+// « parcours:fin » (ils remontent) encadrent chaque morceau de lecture (une sortie de l'écran met en pause, le retour
+// reprend). site.js s'en sert pour qu'aucun film ne joue en même temps.
+// Sans script : les quatre étapes en liste et le dessin fixe de la fin de l'étape 2. « Réduire les animations » :
+// les boutons marchent, chaque étape s'affiche directement dans son état de fin, rien ne bouge.
 (function () {
   'use strict';
   var racine = document.getElementById('parcours');
-  if (!racine || racine.parcours || !racine.querySelector) return;
+  if (!racine || racine.parcours || !racine.querySelector || !window.requestAnimationFrame) return;
+  var $ = function (s, r) { return (r || racine).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || racine).querySelectorAll(s)); };
+  var dessin = $('.parcours-dessin'), suivant = $('.parcours-suivant'), retour = $('.parcours-retour');
+  var anneauEl = $('.parcours-anneau'), zone = $('.parcours-zone'), tour = $('.parcours-tour');
+  if (!dessin || !suivant || !retour || !anneauEl || !zone || !tour) return;
 
   // ── Le budget d'exemple (XPF), celui des écrans de l'app ──
-  var REVENU = 320000, EPARGNE = 80000, BESOINS = 165000, PLAISIRS = 75000;
-  var RESTE_B = 4570, RESTE_P = 6630, NON_DEPENSE = RESTE_B + RESTE_P; // 11 200
-  var F_OR = EPARGNE / REVENU, F_LA = BESOINS / REVENU, F_EM = PLAISIRS / REVENU;
-  var B_EM = F_OR + F_EM; // la frontière plaisirs / besoins, en bas de l'anneau
-
-  // ── L'anneau, en unités du dessin (200 × 200) ──
-  var CX = 100, CY = 100, R = 91, W = 12, G = 5, C = 2 * Math.PI * R;
-  // W : épaisseur ; G : intervalle visible entre deux arcs, d'un bout rond à l'autre.
-
-  // ── Le déroulé (ms) : début de chaque étape, puis la fin ──
-  var ETAPES = [0, 3400, 8800, 14400], FIN = 18400;
-  // Les dépenses : apparition (s), lecture, glissement le long de l'anneau, course (l'arc s'éteint derrière la perle).
-  // Une seule perle à la fois : chacune a fini sa course avant que la suivante ne parte.
-  var DEP = [
-    { nom: 'Loyer', cat: 'lagon', m: 85000, s: 9200, lit: 450, glisse: 0, course: 750 },
-    { nom: '\u00C9lectricit\u00E9', cat: 'lagon', m: 10400, s: 10750, lit: 400, glisse: 450, course: 380 },
-    { nom: 'Restaurant', cat: 'em', m: 2500, s: 12350, lit: 400, glisse: 0, course: 340 }
-  ];
-  var depAvantL = 0, depAvantE = 0;
-  DEP.forEach(function (d) {
-    d.r = d.s + 300 + d.lit; d.a0 = d.r + 150; d.a1 = d.a0 + 400; d.g1 = d.a1 + d.glisse; d.c1 = d.g1 + d.course;
-    if (d.cat === 'lagon') { d.avant = depAvantL; depAvantL += d.m; } else { d.avant = depAvantE; depAvantE += d.m; }
-  });
-  var DEP_L = BESOINS - RESTE_B, DEP_E = PLAISIRS - RESTE_P; // dépensé à la fin du mois
-
-  var COUL = { or: [255, 190, 61], lagon: [28, 195, 215], em: [59, 207, 131], creme: [255, 247, 232] };
-  var OPA_NEUTRE = 0.36, OPA_ETEINT = 0.24;
+  var REV = 320000, BUD_B = 165000, BUD_P = 75000, EPA = REV - BUD_B - BUD_P; // 80 000
+  var LOYER = 85000, ELEC = 10400, RESTO = 2500, FIN_B = 4570, FIN_P = 6630;
+  var B3 = BUD_B - LOYER - ELEC, P3 = BUD_P - RESTO; // 69 600 et 72 500 à la fin de l'étape 3
+  var DUREES = [4200, 5800, 6600, 7000];
+  var COUL = { e: [255, 190, 61], b: [28, 195, 215], p: [59, 207, 131], creme: [255, 236, 190] };
+  // L'anneau, dans une boîte de 200 × 200 comme dans l'app : rayon 82, épaisseur 14, fente de 4,5 centièmes de tour.
+  var R = 82, FENTE = 0.045, TOUR = 2 * Math.PI, CIRC = TOUR * R;
+  var L0 = 1 - BUD_B / REV, E0 = EPA / REV; // la frontière Plaisirs | Besoins, et la fin de l'or, à la fin de l'étape 2
+  // Les fenêtres (ms) où l'argent passe ; le montant suit doux() entre leurs bornes.
+  var T = { sal: [900, 3300], bes: [700, 2500], pla: [3200, 4600], loyer: [1700, 2700], elec: [3600, 4100], resto: [5100, 5500], mois: [600, 2500], ret: [3900, 5300] };
 
   // ── Outils ──
   function bornes(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -46,430 +55,514 @@
   function doux(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function sortie(x) { return 1 - Math.pow(1 - x, 3); }
   function lin(a, b, u) { return a + (b - a) * u; }
-  function bosse(t, a, b, c) { return t <= a || t >= c ? 0 : t < b ? sortie(prog(t, a, b)) : 1 - doux(prog(t, b, c)); }
+  function f2(x) { return Math.round(x * 100) / 100; }
   function f3(x) { return Math.round(x * 1000) / 1000; }
-  function melange(a, b, u) {
-    return 'rgb(' + Math.round(lin(a[0], b[0], u)) + ',' + Math.round(lin(a[1], b[1], u)) + ',' + Math.round(lin(a[2], b[2], u)) + ')';
-  }
-  // Un montant : arrondi à 10 XPF, groupes séparés par une espace fine insécable.
-  function somme(v) {
-    v = Math.round(Math.max(0, v) / 10) * 10;
-    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F');
-  }
-  function point(f, r) { var a = f * 2 * Math.PI; return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
+  function f5(x) { return Math.round(x * 100000) / 100000; }
+  // L'inverse de doux : l'instant où une part donnée du montant est arrivée.
+  function douxInv(y) { return y < 0.5 ? Math.cbrt(y / 4) : 1 - Math.cbrt(2 * (1 - y)) / 2; }
+  function r10(x) { return Math.round(x / 10) * 10; }
+  function fen(t, w) { return doux(prog(t, w[0], w[1])); }
+  // Monte (a1 → b1), puis redescend (a2 → b2), avec douceur.
+  function vers(t, a1, b1, a2, b2) { var v = doux(prog(t, a1, b1)); return a2 === undefined ? v : v * (1 - doux(prog(t, a2, b2))); }
+  // Un montant : groupes séparés par une espace fine insécable.
+  function somme(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F'); }
+  // Un nombre pseudo-aléatoire fixe dans [-0,5 ; 0,5] (les perles ne bougent pas d'une lecture à l'autre).
+  function hasard(i) { var x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x) - 0.5; }
 
-  // Un arc de l'anneau, pour la part [a, b] du tour (dans le sens des aiguilles d'une montre, depuis midi).
-  // Ses bouts ronds restent dans sa part, à G / 2 de la frontière : deux arcs voisins ne se touchent jamais.
-  // Trop court pour un arc entier : un point, plus fin et plus pâle, qui grandit (rien n'apparaît d'un coup).
-  function arc(a, b) {
-    var lv = (b - a) * C - G;
-    if (lv <= 0.05) return { a: a, b: b, de: a, fin: a, w: 0, o: 0, d: '' };
-    var w = W, o = 1, de, fin;
-    if (lv < W) {
-      w = lv; o = lv / W;
-      var mi = (a + b) / 2; de = mi - 0.03 / C; fin = mi + 0.03 / C;
+  // ── L'argent à l'instant t de l'étape n : entiers, multiples de 10, somme toujours égale à 320 000 ──
+  function argent(n, t) {
+    var s = { e: 0, b: 0, p: 0, db: 0, dp: 0, salaire: 0, rb: 0, rp: 0 };
+    if (n === 1) {
+      s.e = r10(REV * fen(t, T.sal));
+      s.salaire = REV - s.e; // pas encore arrivé : dans la pastille du salaire
+    } else if (n === 2) {
+      s.b = r10(BUD_B * fen(t, T.bes)); s.p = r10(BUD_P * fen(t, T.pla)); s.e = REV - s.b - s.p;
+    } else if (n === 3) {
+      var l = r10(LOYER * fen(t, T.loyer)), el = r10(ELEC * fen(t, T.elec)), r = r10(RESTO * fen(t, T.resto));
+      s.e = EPA; s.b = BUD_B - l - el; s.p = BUD_P - r; s.db = l + el; s.dp = r;
     } else {
-      var i = (G / 2 + W / 2) / C; de = a + i; fin = b - i;
+      var mb = r10((B3 - FIN_B) * fen(t, T.mois)), mp = r10((P3 - FIN_P) * fen(t, T.mois));
+      s.rb = r10(FIN_B * fen(t, T.ret)); s.rp = r10(FIN_P * fen(t, T.ret));
+      s.e = EPA + s.rb + s.rp; s.b = B3 - mb - s.rb; s.p = P3 - mp - s.rp; s.db = LOYER + ELEC + mb; s.dp = RESTO + mp;
     }
-    var p = point(de, R), q = point(fin, R);
-    var d = 'M' + f3(p[0]) + ' ' + f3(p[1]) + 'A' + R + ' ' + R + ' 0 ' + (fin - de > 0.5 ? 1 : 0) + ' 1 ' + f3(q[0]) + ' ' + f3(q[1]);
-    return { a: a, b: b, de: de, fin: fin, w: f3(w), o: f3(o), d: d };
-  }
-  // Un secteur depuis le centre, pour la part [de, a] du tour : il sépare la partie éteinte de la partie vive.
-  function secteur(de, a) {
-    if (a - de <= 0) return 'M0 0Z';
-    var n = Math.max(2, Math.ceil((a - de) / 0.05)), s = 'M' + CX + ' ' + CY;
-    for (var i = 0; i <= n; i++) { var p = point(de + (a - de) * i / n, 140); s += 'L' + f3(p[0]) + ' ' + f3(p[1]); }
-    return s + 'Z';
+    s.dep = s.db + s.dp;
+    return s;
   }
 
-  // ── Le centre : une suite de phases, chacune avec son montant et son étiquette ──
-  var TR = 380; // durée d'un passage d'une phase à la suivante
-  function pNeutre(t) { return doux(prog(t, 800, 2500)); }
-  function pOr(t) { return doux(prog(t, 3700, 5000)); }
-  function pLagon(t) { return doux(prog(t, 5700, 6800)); }
-  function pEm(t) { return doux(prog(t, 6900, 7900)); }
-  function pBalai(t) { return doux(prog(t, 14500, 15400)); } // la fin du mois : les dépenses s'achèvent
-  function pBout(t) { return doux(prog(t, 15900, 16300)); } // les deux restes vifs deviennent or
-  function pFusion(t) { return doux(prog(t, 16200, 16600)); } // l'or s'étend pour les prendre
-  // Le bilan, à la fin : la ligne Épargne monte à 91 200 XPF ; au même moment, Besoins et Plaisirs passent de ce qui
-  // reste (0 XPF) à ce qui a été dépensé (l'ancien montant monte et s'efface, le nouveau arrive d'en dessous).
-  var T_BILAN = 17190;
-  function pVers(t) { return doux(prog(t, T_BILAN, T_BILAN + 400)); } // + 11 200 XPF sur la ligne Épargne
-  function depenses(t) {
-    var l = 0, e = 0;
-    for (var i = 0; i < DEP.length; i++) {
-      var d = DEP[i], u = doux(prog(t, d.g1, d.c1));
-      if (d.cat === 'lagon') l += d.m * u; else e += d.m * u;
+  // ── Les arcs, en tours depuis le haut (sens des aiguilles). brut : l'étendue qui vaut le montant (sa longueur est
+  //    montant / 320 000) ; a, b : le tracé (fentes ouvertes de k × FENTE) ; dep : jusqu'où la part est dépensée ;
+  //    plein : le ton plein du budget (étape 2) ; bout : le reste pas dépensé qui s'éclaire en or (étape 4) ──
+  function arcs(n, t, m) {
+    var k = 0, rot = 0, B = {};
+    if (n === 1) B.or = [0, m.e / REV];
+    else if (n === 2) { k = doux(prog(t, 4700, 5300)); B.or = [0, m.e / REV]; B.em = [L0 - m.p / REV, L0]; B.la = [1 - m.b / REV, 1]; }
+    else if (n === 3) { k = 1; B.or = [0, E0]; B.em = [E0, L0]; B.la = [L0, 1]; }
+    else {
+      // Le reste des Besoins rejoint le début de l'or (au-delà du haut), celui des Plaisirs sa fin ; puis l'anneau se
+      // recompose : il tourne d'autant que le reste des Besoins, et l'or repart du haut.
+      k = 1; B.or = [-m.rb / REV, E0 + m.rp / REV]; B.em = [E0 + m.rp / REV, L0]; B.la = [L0, 1 - m.rb / REV];
+      rot = (FIN_B / REV) * doux(prog(t, 5400, 6300));
     }
-    var b = pBalai(t);
-    return { l: l + (DEP_L - depAvantL) * b, e: e + (DEP_E - depAvantE) * b };
+    var A = { k: f3(k), rot: f3(rot * 360), brut: {} };
+    var plein = n === 2 ? 1 : n === 3 ? 1 - doux(prog(t, 200, 800)) : 0;
+    var bout = n === 4 ? doux(prog(t, 3000, 3400)) : 0;
+    ['or', 'em', 'la'].forEach(function (c) {
+      var b = B[c];
+      if (!b || b[1] - b[0] <= 0) { A[c] = null; return; }
+      A.brut[c] = [f5(b[0]), f5(b[1])];
+      var a0 = b[0] + k * FENTE / 2, a1 = b[1] - k * FENTE / 2;
+      // Un arc qui naît apparaît en fondu sur ses premiers pixels (ses bouts ronds feraient sinon un point d'un coup).
+      A[c] = { a: f5(a0), b: f5(a1), o: a1 > a0 ? f3(prog((a1 - a0) * CIRC, 0, 5)) : 0 };
+      if (c === 'or') return;
+      var d = c === 'em' ? m.dp : m.db, r = c === 'em' ? m.p : m.b, f = d + r > 0 ? d / (d + r) : 0;
+      var P = A[c];
+      P.f = f5(f); P.dep = f5(P.a + f * (P.b - P.a)); P.plein = f3(plein); P.bout = f3(bout);
+    });
+    return A;
   }
-  // Un montant qui compte avec son arc suit ce qu'on en voit : rien tant que l'arc n'a pas paru, tout quand il est
-  // complet (p : avancée de l'arc, f : sa part du tour une fois complet).
-  function compte(p, f) { return bornes((p * f * C - G) / (f * C - G)); }
-  var PHASES = [
-    { t: 0, m: function (t) { return REVENU * compte(pNeutre(t), 1); }, e: 'votre revenu du mois', s: '' },
-    { t: 3700, m: function (t) { return EPARGNE * compte(pOr(t), F_OR); }, e: 'd\u2019\u00E9pargne', s: 'd\u00E8s le d\u00E9but du mois' },
-    { t: 8800, m: function (t) { var d = depenses(t); return BESOINS - d.l + PLAISIRS - d.e; }, e: 'reste \u00E0 d\u00E9penser', s: '' },
-    { t: 15450, m: function () { return NON_DEPENSE; }, e: 'pas d\u00E9pens\u00E9', s: '\u00E0 la fin du mois' },
-    { t: 16400, vide: true, m: function () { return NON_DEPENSE; }, e: 'pas d\u00E9pens\u00E9', s: '\u00E0 la fin du mois' }, // il part en pastille
-    { t: 17000, m: function () { return EPARGNE + NON_DEPENSE; }, e: 'd\u2019\u00E9pargne ce mois-ci', s: '' } // paraît quand la pastille arrive
-  ];
-  function couche(ph, t, om, oe, ym, ye) {
-    var v = ph.vide ? 0 : 1;
-    return { m: somme(ph.m(t)), e: ph.e, s: ph.s, om: f3(om * v), oe: f3(oe * v), ym: f3(ym), ye: f3(ye) };
-  }
-  function centre(t) {
-    var i = PHASES.length - 1;
-    while (i > 0 && t < PHASES[i].t) i--;
-    var cur = PHASES[i], prec = i > 0 ? PHASES[i - 1] : null, res = [];
-    var autre = prec || PHASES[1];
-    if (!prec || t >= cur.t + TR) {
-      res[i % 2] = couche(cur, t, 1, 1, 0, 0);
-      res[(i + 1) % 2] = couche(autre, prec ? cur.t : autre.t, 0, 0, 0, 0);
-      return res;
+
+  // ── L'attention : ce qui n'est pas concerné s'atténue (0 : atténué, 1 : net) ; la lueur ──
+  function attention(n, t) {
+    var a = { e: 1, b: 1, p: 1 }, g = 0;
+    if (n === 1) {
+      a.b = a.p = 1 - vers(t, 200, 650, 3500, 4100);
+      g = vers(t, 3300, 3900);
+    } else if (n === 2) {
+      a.p = 1 - vers(t, 150, 500, 2600, 3000);
+      a.b = 1 - vers(t, 2600, 3000, 4700, 5200);
+      g = (1 - vers(t, 200, 600)) + vers(t, 4700, 5300);
+    } else if (n === 3) {
+      a.e = 1 - vers(t, 100, 500, 5900, 6300);
+      a.p = 1 - vers(t, 700, 1100, 4100, 4500);
+      a.b = 1 - vers(t, 4300, 4700, 5900, 6300);
+      g = 1 - vers(t, 0, 450);
+    } else {
+      a.e = 1 - vers(t, 100, 500, 3000, 3400);
+      a.b = a.p = 1 - vers(t, 3500, 3900, 5300, 5800);
+      g = vers(t, 5400, 6000);
     }
-    // Passage : l'ancienne part vers le haut, la nouvelle arrive d'en dessous, à peine chevauchées.
-    var u = prog(t, cur.t, cur.t + TR), dehors = sortie(prog(u, 0, 0.55)), dedans = sortie(prog(u, 0.4, 1));
-    var meme = somme(prec.m(cur.t)) === somme(cur.m(cur.t)) && !prec.vide && !cur.vide;
-    res[(i + 1) % 2] = couche(prec, Math.min(t, cur.t), meme ? 0 : 1 - dehors, 1 - dehors, meme ? 0 : -5 * dehors, -5 * dehors);
-    res[i % 2] = couche(cur, t, meme ? 1 : dedans, dedans, meme ? 0 : 5 * (1 - dedans), 5 * (1 - dedans));
+    return { a: a, g: bornes(g) };
+  }
+
+  // ── La géométrie, mesurée (px dans .parcours-dessin) ──
+  var geo = null;
+  // Un point de l'anneau (u en tours, r dans la boîte de 200), en px de la toile.
+  function pt(u, r, rot) {
+    var x = (u + (rot || 0) / 360) * TOUR;
+    return [geo.ax + geo.s * (100 + r * Math.sin(x)), geo.ay + geo.s * (100 - r * Math.cos(x))];
+  }
+  function teinte(a, b, u) { return [Math.round(lin(a[0], b[0], u)), Math.round(lin(a[1], b[1], u)), Math.round(lin(a[2], b[2], u))]; }
+
+  // Les perles : l'argent qui arrive. Arrivées entre les bornes de la fenêtre (selon doux), trajet de « vol » ms ;
+  // chacune porte la même part du montant, si bien que l'arc et les compteurs suivent les perles.
+  var FLUX = {
+    1: [{ de: 'salaire', vers: 'or', w: T.sal, vol: 520, n: 36, forme: 'chute' }],
+    2: [],
+    // Le restaurant n'a pas de perle : de la pastille (en haut) à l'arc des Plaisirs (à droite), elle longerait l'or,
+    // et l'on croirait que la dépense passe par l'épargne. L'arc vert se remplit seul, avec sa tête lumineuse.
+    3: [{ vers: 'la', w: T.loyer, vol: 760, n: 12, forme: 'vole' },
+        { vers: 'la', w: T.elec, vol: 680, n: 6, forme: 'vole' }],
+    4: [{ de: 'la', vers: 'or', w: T.ret, vol: 800, n: 6, forme: 'tour' },
+        { de: 'em', vers: 'or', w: T.ret, vol: 1150, n: 9, forme: 'tour' }]
+  };
+  var CLE = { or: 'e', la: 'b', em: 'p' };
+  function perle(chemin, u, al, de, vers2, mel, r) {
+    // La traîne : une courte comète, d'environ 20 px quelle que soit la longueur du trajet.
+    var p = chemin(u), q = [], a0 = chemin(0), am = chemin(0.5), a1 = chemin(1);
+    var lg = Math.hypot(am[0] - a0[0], am[1] - a0[1]) + Math.hypot(a1[0] - am[0], a1[1] - am[1]);
+    var pas = Math.min(0.028, 4.5 / Math.max(1, lg));
+    for (var k = 1; k <= 5; k++) { var uk = u - k * pas; if (uk < 0) break; var pk = chemin(uk); q.push([f2(pk[0]), f2(pk[1])]); }
+    return { x: f2(p[0]), y: f2(p[1]), r: r, a: f3(al), de: de, vers: vers2, mel: f3(mel), c: teinte(COUL[de], COUL[vers2], mel).join(','), q: q };
+  }
+  function perles(n, t, A) {
+    var res = [];
+    if (!geo) return res;
+    FLUX[n].forEach(function (f, j) {
+      for (var i = 0; i < f.n; i++) {
+        var ta = f.w[0] + douxInv((i + 0.5) / f.n) * (f.w[1] - f.w[0]), td = ta - f.vol;
+        if (t < td || t > ta) continue;
+        var u = (t - td) / f.vol, chemin, de, vs, mel = doux(u), h = hasard(i * 3 + j * 50 + 1);
+        if (f.forme === 'chute') {
+          // Du bas de la pastille du salaire au haut de l'anneau, en tombant.
+          var S0 = [geo.anc[0] + h * 16, geo.anc[1] - 2], S1 = pt(0, R, 0);
+          chemin = function (v) { return [lin(S0[0], S1[0], sortie(v)), S0[1] + (S1[1] - S0[1]) * v * v]; };
+          de = 'creme'; vs = 'e'; mel = sortie(u);
+        } else if (f.forme === 'vole') {
+          // De la pastille de la dépense (en haut) jusqu'à la tête de la partie dépensée des Besoins : la perle part
+          // vers la gauche, tourne autour de l'anneau à distance (au-dessus de la partie claire des Besoins, jamais de
+          // l'or), puis entre dans l'arc.
+          var ua = arcs(n, ta, argent(n, ta))[f.vers].dep, r0 = (geo.ay + 100 * geo.s - geo.anc[1] + 4) / geo.s, x0 = -(4 + Math.abs(h) * 22) / geo.s; // la moitié gauche de la pastille, loin de l'or
+          chemin = (function (ua, r0, x0) {
+            return function (v) {
+              var w = doux(v), th = lin(1 + x0 / (2 * Math.PI * r0), ua, doux(prog(w, 0, 0.82)));
+              var rr = w < 0.3 ? lin(r0, R * 1.28, sortie(w / 0.3)) : w < 0.78 ? R * 1.28 : lin(R * 1.28, R, doux((w - 0.78) / 0.22));
+              return pt(th, rr, 0);
+            };
+          })(ua, r0, x0);
+          de = 'creme'; vs = CLE[f.vers];
+        } else {
+          // Le long de l'anneau : du reste pas dépensé jusqu'au bout de l'or, en flottant un peu au-dessus.
+          var Ad = arcs(n, td, argent(n, td))[f.de], Aa = arcs(n, ta, argent(n, ta)).or;
+          var u0 = (Ad.dep + Ad.b) / 2, u1 = f.de === 'la' ? Aa.a + 1 : Aa.b;
+          chemin = function (v) { return pt(lin(u0, u1, doux(v)), R + 9 * Math.sin(Math.PI * v), 0); };
+          de = 'e'; vs = 'e';
+        }
+        res.push(perle(chemin, u, prog(u, 0, 0.12) * (1 - prog(u, 0.9, 1)), de, vs, mel, geo.r));
+      }
+    });
+    // Les têtes lumineuses : au bout de l'arc qui bouge, avec une courte traîne le long de l'anneau.
+    function tete(u, c, al, sens) {
+      if (al <= 0.001 || u === undefined) return;
+      var rot = A.rot;
+      res.push(perle(function (v) { return pt(u - sens * (1 - v) * 0.15, R, rot); }, 1, al, c, c, 0, geo.r * 1.45));
+    }
+    if (n === 1 && A.or) tete(A.or.b, 'e', vers(t, 850, 1150, 3150, 3500), 1);
+    if (n === 2) {
+      if (A.la) tete(A.la.a, 'b', vers(t, 600, 900, 2300, 2700), -1);
+      if (A.em) tete(A.em.a, 'p', vers(t, 3100, 3400, 4400, 4800), -1);
+    }
+    if (n === 3) {
+      tete(A.la.dep, 'b', Math.max(vers(t, 1650, 1950, 2600, 2900), vers(t, 3550, 3800, 4000, 4300)), 1);
+      tete(A.em.dep, 'p', vers(t, 5050, 5300, 5400, 5700), 1);
+    }
+    if (n === 4) {
+      var mo = vers(t, 500, 800, 2300, 2700);
+      tete(A.la.dep, 'b', mo, 1); tete(A.em.dep, 'p', mo, 1);
+    }
     return res;
   }
 
-  // ── La mise en page, mesurée (positions en px dans .parcours-dessin) ──
-  var geo = { k: 1, cx: 0, cy: 0, hautY: 0, fenteX: 0, fenteY: 0, cibleX: 0, cibleY: 0, perle: 12 };
-
-  function bezier(p0, c, p1, u) {
-    var v = 1 - u;
-    return [v * v * p0[0] + 2 * v * u * c[0] + u * u * p1[0], v * v * p0[1] + 2 * v * u * c[1] + u * u * p1[1]];
-  }
-  function surAnneau(f) { var a = f * 2 * Math.PI, r = R * geo.k; return [geo.cx + r * Math.sin(a), geo.cy - r * Math.cos(a)]; }
-
-  // ── L'état complet à l'instant t ──
-  function etat(t) {
-    t = +t || 0; t = t < 0 ? 0 : t > FIN ? FIN : t;
-    var pN = pNeutre(t), pO = pOr(t), pL = pLagon(t), pE = pEm(t), bout = pBout(t), fus = pFusion(t);
-    var dep = depenses(t);
-    var x = F_OR * pO, y = F_LA * pL, z = F_EM * pE;
-    var bL = RESTE_B / REVENU * fus, bE = RESTE_P / REVENU * fus;
-    // Les parts du tour : l'or (épargne) d'abord, le lagon (besoins) depuis midi en sens inverse, l'émeraude
-    // (plaisirs) entre les deux ; le neutre (le revenu pas encore partagé) prend ce qui n'est à personne.
-    var seg = { neutre: [x + z, pN * (1 - y)], or: [-bL, x + bE], lagon: [1 - y, 1 - bL], em: [F_OR + bE, F_OR + z] };
-    var arcs = {};
-    for (var cle in seg) arcs[cle] = arc(seg[cle][0], seg[cle][1]);
-    // Ce qui est dépensé s'éteint : le lagon depuis son début, l'émeraude depuis sa fin (les restes vifs touchent l'or).
-    var frontL = seg.lagon[0] + dep.l / REVENU, frontE = seg.em[1] - dep.e / REVENU;
-    arcs.lagon.front = frontL; arcs.em.front = frontE;
-    var e = {
-      t: t,
-      etape: t >= ETAPES[3] ? 3 : t >= ETAPES[2] ? 2 : t >= ETAPES[1] ? 1 : 0,
-      arcs: arcs,
-      coupes: {
-        ld: secteur(seg.lagon[0] - 0.1, frontL), lv: secteur(frontL, seg.lagon[1] + 0.1),
-        ed: secteur(frontE, seg.em[1] + 0.1), ev: secteur(seg.em[0] - 0.1, frontE)
-      },
-      vif: { lagon: melange(COUL.lagon, COUL.or, bout), em: melange(COUL.em, COUL.or, bout) },
-      halo: f3(0.55 * (bosse(t, 4400, 5050, 6100) + bosse(t, 15950, 16600, 17600))),
-      centre: centre(t),
-      releve: [],
-      pastilles: [],
-      perle: { x: 0, y: 0, o: 0, d: geo.perle, c: 'lagon' },
-      etapes: []
-    };
-    // Le relevé : ce qui est encore disponible dans chaque part ; une ligne à zéro s'atténue. À la fin, le bilan :
-    // Besoins et Plaisirs montrent ce qui a été dépensé (« dépensés »), l'Épargne ce qui a été mis de côté.
-    var vals = [BESOINS * compte(pL, F_LA) - dep.l - RESTE_B * bout, PLAISIRS * compte(pE, F_EM) - dep.e - RESTE_P * bout, EPARGNE * compte(pO, F_OR) + NON_DEPENSE * pVers(t)];
-    var ub = prog(t, T_BILAN, T_BILAN + TR), apres = ub >= 0.5;
-    var sb = apres ? sortie(prog(ub, 0.5, 1)) : 1 - sortie(prog(ub, 0, 0.5)); // l'ancien s'efface, puis le nouveau paraît
-    var bilan = [DEP_L, DEP_E];
-    for (var j = 0; j < 3; j++) {
-      var passe = j < 2;
-      e.releve.push({
-        m: somme(passe && apres ? bilan[j] : vals[j]), o: f3(bornes(vals[j] / 3000)), b: passe && apres ? 1 : 0,
-        s: f3(passe ? sb : 1), y: f3(passe ? (apres ? 5 : -5) * (1 - sb) : 0)
-      });
+  // ── L'état complet ──
+  function etat(n, t) {
+    n = Math.max(1, Math.min(4, Math.round(+n) || 1));
+    var D = DUREES[n - 1];
+    t = +t || 0; t = t < 0 ? 0 : t > D ? D : t;
+    var m = argent(n, t), at = attention(n, t), A = arcs(n, t, m);
+    var e = { etape: n, t: t, m: m, arcs: A, centre: null, releve: {}, pastilles: {}, halo: f3(0.42 + 0.4 * at.g) };
+    // Le centre : deux couches, pour passer d'un nom à l'autre ; hl : le montant mis en valeur (en or).
+    var C = { A: ['\u00C9pargne', m.e], B: ['\u00C9pargne', m.e], mix: 0, hl: at.g };
+    if (n === 3) { C.A = ['\u00C9pargne', EPA]; C.B = ['Reste \u00E0 d\u00E9penser', m.b + m.p]; C.mix = doux(prog(t, 300, 800)); C.hl = 1 - doux(prog(t, 0, 500)); }
+    if (n === 4) {
+      C.B = ['Pas d\u00E9pens\u00E9', m.b + m.p];
+      if (t < 3200) { C.A = ['Reste \u00E0 d\u00E9penser', m.b + m.p]; C.mix = doux(prog(t, 2600, 2950)); }
+      else { C.A = ['\u00C9pargne', m.e]; C.mix = 1 - doux(prog(t, 3500, 3850)); }
     }
-
-    // Les pastilles. 0 : le salaire, qui descend dans l'anneau et le remplit depuis midi.
-    var pp = pastilles;
-    var hautY = geo.hautY, cibleHaut = geo.cy - R * geo.k;
-    e.pastilles.push({ x: geo.cx, y: lin(hautY, cibleHaut, doux(prog(t, 250, 900))), o: f3(1 - prog(t, 700, 950)), s: f3(1 - 0.35 * prog(t, 650, 950)) });
-    // 1 à 3 : les dépenses. Chacune paraît à droite du bas de l'anneau, se lit, puis devient une perle qui entre
-    // par le bas et éteint son arc en avançant.
-    var entree = surAnneau(B_EM);
-    for (var k = 0; k < DEP.length; k++) {
-      var d = DEP[k], w = pp[k + 1] ? pp[k + 1].w : 120;
-      var vient = sortie(prog(t, d.s, d.s + 300)), part = prog(t, d.r, d.r + 250);
-      e.pastilles.push({ x: geo.fenteX + w / 2, y: geo.fenteY + 8 * (1 - vient), o: f3(vient * (1 - part)), s: f3(1 - 0.3 * part) });
-      if (t >= d.r && t <= d.c1 + 80) {
-        var p0 = [geo.fenteX + 15, geo.fenteY], pos, taille = geo.perle;
-        if (t < d.a1) {
-          var ctrl = [entree[0] + 0.3 * (p0[0] - entree[0]), Math.max(p0[1], entree[1]) + 34 * geo.k];
-          pos = bezier(p0, ctrl, entree, doux(prog(t, d.a0, d.a1)));
-          taille = lin(8, geo.perle, doux(prog(t, d.a0, d.a1)));
-        } else if (t < d.g1) {
-          var dest = d.cat === 'lagon' ? B_EM + d.avant / REVENU : B_EM - d.avant / REVENU;
-          pos = surAnneau(lin(B_EM, dest, doux(prog(t, d.a1, d.g1))));
-        } else {
-          pos = surAnneau(d.cat === 'lagon' ? frontL : frontE);
-        }
-        e.perle = {
-          x: f3(pos[0]), y: f3(pos[1]), d: f3(taille), c: d.cat,
-          o: f3(prog(t, d.r, d.r + 150) * (1 - prog(t, d.c1 - 0.3 * d.course, d.c1 + 80)))
-        };
-      }
-    }
-    // 4 : « + 11 200 XPF », le montant pas dépensé, qui quitte le centre pour la ligne Épargne. Elle paraît quand
-    // l'ancien montant du centre s'est presque effacé (les deux textes ne se superposent pas).
-    var w4 = pp[4] ? pp[4].w : 110, vol = doux(prog(t, 16700, 17150));
-    var dep4 = [geo.cx, geo.cy - 4], arr4 = [geo.cibleX + w4 / 2 - 6, geo.cibleY];
-    var c4 = [(dep4[0] + arr4[0]) / 2, Math.min(dep4[1], arr4[1]) - 26 * geo.k];
-    var p4 = bezier(dep4, c4, arr4, vol);
-    e.pastilles.push({
-      x: f3(p4[0]), y: f3(p4[1]),
-      // Posée sur le montant Épargne, elle s'efface vite : il ne compte qu'une fois qu'elle est presque partie.
-      o: f3(sortie(prog(t, 16520, 16720)) * (1 - prog(t, 17120, 17210))),
-      s: f3(lin(0.85, 1, sortie(prog(t, 16520, 16720))) - 0.15 * prog(t, 17120, 17210))
+    e.centre = { A: { nom: C.A[0], montant: somme(C.A[1]) }, B: { nom: C.B[0], montant: somme(C.B[1]) }, mix: f3(C.mix), hl: f3(bornes(C.hl)) };
+    // Le relevé. À la fin de l'étape 4, ce qui reste des Besoins et des Plaisirs descend jusqu'au bout pendant le
+    // retour à l'épargne ; puis, quand l'anneau se recompose, un fondu enchaîné le remplace par ce qui a été dépensé,
+    // avec le mot « dépensés » (jamais un compteur qui remonte).
+    var bil = n === 4 ? doux(prog(t, 5450, 5950)) : 0;
+    ['e', 'b', 'p'].forEach(function (c) {
+      var x = c === 'e' ? 0 : bil;
+      e.releve[c] = {
+        montant: somme(m[c]), o: f3(1 - x),
+        bilan: somme(c === 'b' ? m.db : c === 'p' ? m.dp : 0), ob: f3(x), q: f3(x),
+        ligne: f3(0.5 + 0.5 * at.a[c])
+      };
     });
-    for (var q = 0; q < e.pastilles.length; q++) { e.pastilles[q].x = f3(e.pastilles[q].x); e.pastilles[q].y = f3(e.pastilles[q].y); }
-
-    // Les étapes : celle en cours en avant, les autres atténuées (toutes nettes à l'affiche et à la fin).
-    for (var n = 0; n < 4; n++) {
-      var deb = ETAPES[n], fin = n < 3 ? ETAPES[n + 1] : FIN;
-      var dedans = n === 0 ? 1 - prog(t, fin, fin + 300) : Math.min(prog(t, deb, deb + 300), 1 - prog(t, fin, fin + 300));
-      var a = Math.max(dedans, 1 - prog(t, 0, 300), prog(t, FIN - 400, FIN));
-      e.etapes.push({ a: f3(a), p: f3(t >= FIN ? 1 : prog(t, deb, fin)) });
+    // Les pastilles : opacité, petit déplacement vertical (px), échelle.
+    function pas(o, dy, sc) { return { o: f3(bornes(o)), dy: f2(dy), sc: f3(sc === undefined ? 1 : sc) }; }
+    var P = e.pastilles;
+    P.salaire = pas(0, 0); P.loyer = pas(0, 0); P.elec = pas(0, 0); P.resto = pas(0, 0); P.mois = pas(0, 0); P.plus = pas(0, 0);
+    P.mois.fin = 0;
+    if (n === 1) {
+      var vin = sortie(prog(t, 150, 650)), vout = doux(prog(t, 3350, 3850));
+      P.salaire = pas(vin * (1 - vout), 10 * (1 - vin) + 6 * vout, 1 - 0.08 * vout);
+    } else if (n === 3) {
+      // La dépense se présente, puis entre dans l'arc : elle descend un peu, rapetisse et s'efface.
+      [['loyer', 900, 1800], ['elec', 2800, 3500], ['resto', 4300, 5100]].forEach(function (d) {
+        var i1 = sortie(prog(t, d[1], d[1] + 400)), o1 = doux(prog(t, d[2], d[2] + 500));
+        P[d[0]] = pas(i1 * (1 - o1), 8 * (1 - i1) + 10 * o1, 1 - 0.12 * o1);
+      });
+    } else if (n === 4) {
+      var mi = sortie(prog(t, 150, 550)), so = doux(prog(t, 3200, 3500));
+      P.mois = pas(mi * (1 - so), 8 * (1 - mi) + 6 * so); P.mois.fin = f3(doux(prog(t, 2500, 2850)));
+      var pin = sortie(prog(t, 5300, 5750));
+      P.plus = pas(pin, 0, 0.85 + 0.15 * pin); // elle se pose sur place (le relevé est le bas du dessin)
     }
+    // L'onde : une seule, qui part de l'anneau quand il se ferme (étape 1) et quand l'épargne grandit (étape 4).
+    var ou = n === 1 ? prog(t, 3300, 4150) : n === 4 ? prog(t, 5450, 6500) : 0, os = sortie(ou);
+    e.onde = { r: f2(R + 16 * os), w: f2(14 * (1 - 0.8 * os)), o: f3(ou > 0 && ou < 1 ? 0.5 * Math.pow(1 - ou, 1.5) : 0) };
+    e.perles = perles(n, t, A);
     return e;
   }
 
+  // ── Le tracé d'un arc (bouts ronds, posés par la feuille de style) ──
+  function point(u) { var x = u * TOUR; return f2(100 + R * Math.sin(x)) + ',' + f2(100 - R * Math.cos(x)); }
+  function arcD(a, b) {
+    if (!(b > a)) return '';
+    if (b - a >= 0.9995) return 'M100,18A82,82 0 1 1 100,182A82,82 0 1 1 100,18';
+    if (b - a < 0.0002) b = a + 0.0002;
+    return 'M' + point(a) + 'A82,82 0 ' + (b - a > 0.5 ? 1 : 0) + ' 1 ' + point(b);
+  }
+
   // ── Le DOM ──
-  var dessin = racine.querySelector('.parcours-dessin');
-  var svg = racine.querySelector('.parcours-svg');
-  if (!dessin || !svg) return;
-  var $ = function (s, r) { return (r || racine).querySelector(s); };
-  var dom = {
-    neutre: $('.parcours-arc-neutre'), or: $('.parcours-arc-or'), halo: $('.parcours-halo'),
-    ld: $('.parcours-arc-lagon.parcours-eteint'), lv: $('.parcours-arc-lagon.parcours-vif'),
-    ed: $('.parcours-arc-em.parcours-eteint'), ev: $('.parcours-arc-em.parcours-vif'),
-    cld: $('#parcours-c-ld path'), clv: $('#parcours-c-lv path'), ced: $('#parcours-c-ed path'), cev: $('#parcours-c-ev path'),
-    couches: Array.prototype.slice.call(racine.querySelectorAll('.parcours-couche')),
-    lignes: Array.prototype.slice.call(racine.querySelectorAll('.parcours-ligne')),
-    etapes: Array.prototype.slice.call(racine.querySelectorAll('.parcours-etape'))
-  };
-  var pastilles = [];
-  var perle = null, bouton = null;
+  var tr = {};
+  ['arc-or', 'clair-em', 'clair-la', 'plein-em', 'plein-la', 'bout-em', 'bout-la', 'dep-em', 'dep-la'].forEach(function (k) { tr[k] = $('.parcours-' + k); });
+  var halos = $('.parcours-halos'), onde = $('.parcours-onde');
+  var couches = $$('.parcours-couche').map(function (c) { return { el: c, nom: $('.parcours-etiquette', c), mt: $('.parcours-montant', c), n: $('.parcours-n', c) }; });
+  var lignes = {};
+  ['e', 'b', 'p'].forEach(function (c) {
+    var l = $('.parcours-l-' + c), b = $('.parcours-s-bil', l);
+    lignes[c] = { el: l, n: $('.parcours-n', l), somme: $('.parcours-somme', l), q: $('.parcours-qualif', l), bil: b, bn: b ? $('.parcours-n', b) : null };
+  });
+  var past = {};
+  ['salaire', 'loyer', 'elec', 'resto', 'mois', 'plus'].forEach(function (k) { past[k] = $('.parcours-p-' + k); });
+  var moisPasse = $('.parcours-m-passe'), moisFin = $('.parcours-m-fin');
+  var onglets = $$('.parcours-onglet'), lisFrise = $$('.parcours-frise li'), lisEtapes = $$('.parcours-etape');
+  var annonce = $('[aria-live]');
+  var toile = null, ctx = null, dpr = 1, toileSale = false;
 
   // Écrit seulement ce qui change.
-  function attr(el, n, v) { if (!el) return; var c = el['_p_' + n]; if (c !== v) { el['_p_' + n] = v; el.setAttribute(n, v); } }
-  function prop(el, n, v) { if (!el) return; var c = el['_s_' + n]; if (c !== v) { el['_s_' + n] = v; el.style.setProperty(n, v); } }
+  function prop(el, n, v) { if (!el) return; var k = '_p_' + n; if (el[k] !== v) { el[k] = v; el.style.setProperty(n, v); } }
   function texte(el, v) { if (el && el._t !== v) { el._t = v; el.textContent = v; } }
-
-  function ecrireArc(el, a, base) {
-    attr(el, 'd', a.d); attr(el, 'stroke-width', String(a.w)); attr(el, 'opacity', String(f3(a.o * base)));
+  function attr(el, n, v) { if (!el) return; var k = '_a_' + n; if (el[k] !== v) { el[k] = v; el.setAttribute(n, v); } }
+  function voir(el, o) { prop(el, 'opacity', String(o)); prop(el, 'visibility', o > 0 ? 'visible' : 'hidden'); }
+  function trace(el, a, b, o) {
+    var d = o > 0 ? arcD(a, b) : '';
+    attr(el, 'd', d); attr(el, 'opacity', String(d ? o : 0));
   }
+
   function ecrire(e) {
-    ecrireArc(dom.neutre, e.arcs.neutre, OPA_NEUTRE);
-    ecrireArc(dom.or, e.arcs.or, 1);
-    attr(dom.halo, 'd', e.arcs.or.d); attr(dom.halo, 'stroke-width', String(e.arcs.or.w)); attr(dom.halo, 'opacity', String(f3(e.halo * e.arcs.or.o)));
-    ecrireArc(dom.ld, e.arcs.lagon, OPA_ETEINT); ecrireArc(dom.lv, e.arcs.lagon, 1);
-    ecrireArc(dom.ed, e.arcs.em, OPA_ETEINT); ecrireArc(dom.ev, e.arcs.em, 1);
-    prop(dom.lv, 'stroke', e.vif.lagon); prop(dom.ev, 'stroke', e.vif.em);
-    attr(dom.cld, 'd', e.coupes.ld); attr(dom.clv, 'd', e.coupes.lv); attr(dom.ced, 'd', e.coupes.ed); attr(dom.cev, 'd', e.coupes.ev);
-    for (var i = 0; i < 2 && i < dom.couches.length; i++) {
-      var c = e.centre[i], el = dom.couches[i];
-      var mt = el.querySelector('.parcours-montant'), et = el.querySelector('.parcours-etiquette'), so = el.querySelector('.parcours-sous');
-      // La ligne du dessous garde sa place même vide : le montant ne bouge pas quand seule l'étiquette change.
-      texte(mt.querySelector('.parcours-n'), c.m); texte(et, c.e); texte(so, c.s || '\u00A0');
-      prop(so, 'visibility', c.s ? 'visible' : 'hidden');
-      prop(mt, 'opacity', String(c.om)); prop(mt, 'transform', c.ym ? 'translateY(' + c.ym + 'px)' : 'none');
-      prop(et, 'opacity', String(c.oe)); prop(et, 'transform', c.ye ? 'translateY(' + c.ye + 'px)' : 'none');
-      prop(so, 'opacity', String(c.oe)); prop(so, 'transform', c.ye ? 'translateY(' + c.ye + 'px)' : 'none');
+    var A = e.arcs;
+    attr(tour, 'transform', A.rot ? 'rotate(' + A.rot + ' 100 100)' : '');
+    if (A.or) trace(tr['arc-or'], A.or.a, A.or.b, A.or.o); else trace(tr['arc-or'], 0, 0, 0);
+    ['em', 'la'].forEach(function (c) {
+      var P = A[c];
+      if (!P) { ['clair-', 'plein-', 'bout-', 'dep-'].forEach(function (k) { trace(tr[k + c], 0, 0, 0); }); return; }
+      trace(tr['clair-' + c], P.a, P.b, P.o);
+      trace(tr['plein-' + c], P.a, P.b, f3(P.o * P.plein));
+      trace(tr['dep-' + c], P.a, P.dep, f3(prog((P.dep - P.a) * CIRC, 0, 4)));
+      trace(tr['bout-' + c], P.dep, P.b, f3(P.bout * prog((P.b - P.dep) * CIRC, 0, 2)));
+    });
+    attr(halos, 'opacity', String(e.halo));
+    var C = e.centre, hl = C.hl;
+    var coul = 'rgb(255,' + Math.round(lin(247, 190, hl)) + ',' + Math.round(lin(232, 61, hl)) + ')';
+    [['A', 1 - C.mix], ['B', C.mix]].forEach(function (x, i) {
+      var c = couches[i], d = C[x[0]];
+      texte(c.nom, d.nom); texte(c.n, d.montant); prop(c.el, 'opacity', String(f3(x[1])));
+      prop(c.mt, 'color', coul);
+    });
+    ['e', 'b', 'p'].forEach(function (c) {
+      var d = lignes[c], s = e.releve[c];
+      texte(d.n, s.montant); prop(d.somme, 'opacity', String(s.o)); prop(d.el, 'opacity', String(s.ligne));
+      if (d.bil) { texte(d.bn, s.bilan); prop(d.bil, 'opacity', String(s.ob)); }
+      if (d.q) prop(d.q, 'opacity', String(s.q));
+    });
+    var P = e.pastilles;
+    for (var k in past) {
+      var el = past[k], p = P[k];
+      voir(el, p.o);
+      prop(el, 'transform', 'translateY(' + p.dy + 'px)' + (p.sc !== 1 ? ' scale(' + p.sc + ')' : ''));
     }
-    for (var j = 0; j < dom.lignes.length; j++) {
-      var L = dom.lignes[j], rv = e.releve[j];
-      texte(L.querySelector('.parcours-n'), rv.m);
-      prop(L, '--parcours-o', String(rv.o)); prop(L, '--parcours-b', String(rv.b));
-      prop(L, '--parcours-s', String(rv.s)); prop(L, '--parcours-y', rv.y + 'px');
+    if (onde) {
+      var O = e.onde;
+      attr(onde, 'r', String(O.r)); prop(onde, 'stroke-width', String(O.w)); prop(onde, 'opacity', String(O.o));
     }
-    for (var k = 0; k < pastilles.length; k++) {
-      var p = pastilles[k], s = e.pastilles[k];
-      prop(p.el, 'opacity', String(s.o));
-      prop(p.el, 'visibility', s.o > 0 ? 'visible' : 'hidden');
-      prop(p.el, 'transform', 'translate(' + f3(s.x - p.w / 2) + 'px,' + f3(s.y - p.h / 2) + 'px) scale(' + s.s + ')');
+    prop(moisPasse, 'opacity', String(f3(1 - P.mois.fin))); prop(moisFin, 'opacity', String(P.mois.fin));
+    dessiner(e.perles);
+  }
+
+  // Les perles, dans une toile posée sur le dessin : une lueur douce (une image préparée par teinte ; en route, les
+  // deux teintes se mêlent en s'ajoutant), une traîne en comète, un cœur presque blanc.
+  var lueurs = {};
+  function lueur(c) {
+    if (lueurs[c]) return lueurs[c];
+    var cv = document.createElement('canvas'), k = 64; cv.width = cv.height = k;
+    var g = cv.getContext('2d'), col = (COUL[c] || COUL.e).join(','), rg = g.createRadialGradient(k / 2, k / 2, 0, k / 2, k / 2, k / 2);
+    rg.addColorStop(0, 'rgba(' + col + ',0.9)'); rg.addColorStop(0.18, 'rgba(' + col + ',0.55)'); rg.addColorStop(0.45, 'rgba(' + col + ',0.14)'); rg.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = rg; g.fillRect(0, 0, k, k);
+    return (lueurs[c] = cv);
+  }
+  function dessiner(L) {
+    if (!ctx || (!L.length && !toileSale)) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, toile.width / dpr, toile.height / dpr);
+    toileSale = L.length > 0;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (var i = 0; i < L.length; i++) {
+      var p = L[i], a = p.a, x = p.x, y = p.y, r = p.r;
+      // La traîne : des segments de plus en plus fins et pâles.
+      var px = x, py = y;
+      for (var j = 0; j < p.q.length; j++) {
+        var q = p.q[j];
+        ctx.strokeStyle = 'rgba(' + p.c + ',' + f3(a * 0.55 * (1 - j / p.q.length)) + ')';
+        ctx.lineWidth = r * 1.5 * (1 - j / (p.q.length + 1));
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        px = q[0]; py = q[1];
+      }
+      var s = r * 7;
+      if (p.mel < 1) { ctx.globalAlpha = a * (1 - p.mel); ctx.drawImage(lueur(p.de), x - s / 2, y - s / 2, s, s); }
+      if (p.mel > 0) { ctx.globalAlpha = a * p.mel; ctx.drawImage(lueur(p.vers), x - s / 2, y - s / 2, s, s); }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(255,250,236,' + f3(a * 0.9) + ')';
+      ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 6.2832); ctx.fill();
     }
-    if (perle) {
-      var b = e.perle;
-      prop(perle, 'opacity', String(b.o));
-      prop(perle, 'visibility', b.o > 0 ? 'visible' : 'hidden');
-      prop(perle, 'width', b.d + 'px'); prop(perle, 'height', b.d + 'px');
-      prop(perle, 'transform', 'translate(' + f3(b.x - b.d / 2) + 'px,' + f3(b.y - b.d / 2) + 'px)');
-      prop(perle, 'background-color', 'var(--parcours-' + b.c + ')');
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function mesurer() {
+    var d = dessin.getBoundingClientRect();
+    if (!d.width) return;
+    var a = anneauEl.getBoundingClientRect(), z = zone.getBoundingClientRect();
+    // La toile déborde un peu du dessin (voir la feuille de style) : les perles qui tournent autour de l'anneau y tiennent.
+    var c = toile ? toile.getBoundingClientRect() : d;
+    geo = { ax: a.left - c.left, ay: a.top - c.top, s: a.width / 200, anc: [z.left + z.width / 2 - c.left, z.bottom - c.top], r: a.width >= 300 ? 3.2 : 2.7, w: c.width, h: c.height };
+    if (toile) {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      toile.width = Math.round(c.width * dpr); toile.height = Math.round(c.height * dpr);
+      toileSale = true;
     }
-    for (var n = 0; n < dom.etapes.length; n++) {
-      prop(dom.etapes[n], '--parcours-a', String(e.etapes[n].a));
-      prop(dom.etapes[n], '--parcours-p', String(e.etapes[n].p));
+  }
+
+  // ── L'étape affichée : frise, texte, boutons ──
+  var n = 1, t = 0;
+  function majEtape(dire) {
+    lisFrise.forEach(function (li, i) {
+      li.classList.toggle('parcours-courant', i === n - 1);
+      li.classList.toggle('parcours-fait', i < n - 1);
+      if (i === n - 1) onglets[i].setAttribute('aria-current', 'step'); else onglets[i].removeAttribute('aria-current');
+    });
+    lisEtapes.forEach(function (li, i) { li.classList.toggle('parcours-courante', i === n - 1); });
+    texte(suivant, n === 4 ? 'Recommencer' : '\u00C9tape suivante');
+    if (n === 1) {
+      if (document.activeElement === retour) suivant.focus({ preventScroll: true });
+      retour.setAttribute('aria-hidden', 'true'); retour.tabIndex = -1;
+    } else { retour.removeAttribute('aria-hidden'); retour.removeAttribute('tabindex'); }
+    if (dire && annonce) {
+      var li = lisEtapes[n - 1];
+      annonce.textContent = '';
+      annonce.textContent = $('.parcours-titre', li).textContent + ' ' + $('.parcours-texte', li).textContent;
     }
   }
 
   // ── L'horloge ──
-  var t = FIN, lecture = false, vu = false, horsEcran = false, ratio = 0, attente = 0, dernier = 0, raf = 0, actif = false;
-
-  function placer(x) { t = x < 0 ? 0 : x > FIN ? FIN : x; ecrire(etat(t)); }
+  var e0 = null, lecture = false, suspendu = false, raf = 0, dernier = 0, deja = false, clique = false;
+  var ratio = 0, attente = 0, rappel = 0, reduit = false;
+  function poser() { e0 = etat(n, t); ecrire(e0); }
   function emettre(nom) {
     var ev;
     try { ev = new CustomEvent(nom, { bubbles: true }); } catch (err) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent(nom, true, false, null); }
     racine.dispatchEvent(ev);
   }
-  // Le nom du bouton dit ce que fera le clic : lire (jamais lue), mettre en pause (pendant la lecture), revoir.
-  function majBouton() {
-    if (!bouton) return;
-    bouton.setAttribute('aria-label', lecture ? 'Mettre l\u2019animation en pause' : vu ? 'Revoir l\u2019animation' : 'Lire l\u2019animation');
-    bouton.firstChild.innerHTML = lecture ? '<path d="M9 6v12M15 6v12"/>'
-      : vu ? '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/>'
-      : '<path d="M8.5 5.5v13l10-6.5z"/>';
-  }
   function boucle(maintenant) {
     raf = 0;
     if (!lecture) return;
     var dt = maintenant - dernier; dernier = maintenant;
-    t = Math.min(FIN, t + (dt > 0 ? Math.min(dt, 100) : 0)); // un onglet revenu au premier plan ne saute pas
-    ecrire(etat(t));
-    if (t >= FIN) { arreter(); return; }
+    t = Math.min(DUREES[n - 1], t + (dt > 0 ? Math.min(dt, 100) : 0)); // un onglet revenu au premier plan ne saute pas
+    poser();
+    if (t >= DUREES[n - 1]) { finir(true); return; }
     raf = requestAnimationFrame(boucle);
   }
-  function jouer(depuis) {
-    if (!actif) return;
-    if (typeof depuis === 'number') t = depuis;
-    if (t >= FIN) t = 0;
-    vu = true; horsEcran = false;
-    if (attente) { clearTimeout(attente); attente = 0; }
-    if (bouton) bouton.hidden = false;
-    ecrire(etat(t));
-    if (!lecture) { lecture = true; racine.classList.add('joue'); majBouton(); emettre('parcours:debut'); }
+  function demarrer() {
+    suspendu = false;
+    if (!lecture) { lecture = true; racine.classList.add('joue'); emettre('parcours:debut'); }
     dernier = performance.now();
     if (!raf) raf = requestAnimationFrame(boucle);
   }
   function arreter() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    if (lecture) { lecture = false; racine.classList.remove('joue'); majBouton(); emettre('parcours:fin'); }
+    if (lecture) { lecture = false; racine.classList.remove('joue'); emettre('parcours:fin'); }
   }
-  // Pause voulue (bouton, ou la page qui lance un film) : elle ne reprend pas d'elle-même.
-  function pause() { horsEcran = false; vu = true; if (attente) { clearTimeout(attente); attente = 0; } arreter(); }
+  function annulerAttente() { if (attente) { clearTimeout(attente); attente = 0; } }
+  function finir(naturel) {
+    t = DUREES[n - 1]; poser(); suspendu = false; arreter();
+    if (naturel) inviter();
+  }
+  // Le dessin saute d'un état à un autre qui ne le suit pas : un fondu très court.
+  function saut() {
+    dessin.classList.remove('parcours-saut'); void dessin.offsetWidth; dessin.classList.add('parcours-saut');
+  }
+  function aller(k, o) {
+    k = Math.max(1, Math.min(4, Math.round(+k) || 1));
+    var anime = !(o && o.anime === false) && !reduit;
+    var suite = (k === n + 1 && t >= DUREES[n - 1]) || (k === n && t === 0);
+    annulerAttente(); suspendu = false; deja = true;
+    if (lecture) arreter();
+    n = k; majEtape(o && o.dire);
+    if (!suite || !anime) saut();
+    t = anime ? 0 : DUREES[n - 1];
+    poser();
+    if (anime) demarrer();
+  }
+  // L'invitation à continuer : une onde sur le bouton doré. Tant que le visiteur n'a jamais cliqué, elle revient
+  // lentement (toutes les 7 s, s'il voit le bloc et que rien ne joue).
+  function inviter() {
+    if (reduit) return;
+    suivant.classList.remove('parcours-invite'); void suivant.offsetWidth; suivant.classList.add('parcours-invite');
+    clearTimeout(rappel);
+    if (!clique) rappel = setTimeout(function () { if (!clique && !lecture && ratio > 0.3) inviter(); else if (!clique) inviter.attend = true; }, 7000);
+  }
+  suivant.addEventListener('animationend', function () { suivant.classList.remove('parcours-invite'); });
 
-  // La scène à l'écran : la première lecture, la pause en sortant, la reprise au retour.
+  function pause() {
+    annulerAttente();
+    if (lecture || suspendu) finir(false);
+  }
+
+  // La scène à l'écran : la première lecture de l'étape 1 ; la pause en sortant, la reprise au retour.
   function surVue() {
-    if (lecture && ratio < 0.25) { arreter(); horsEcran = true; }
-    var peut = ratio >= 0.5 && !lecture && (!vu || horsEcran);
-    if (peut && !attente) {
-      attente = setTimeout(function () { attente = 0; if (ratio >= 0.5 && !lecture && (!vu || horsEcran)) jouer(); }, 400);
-    } else if (!peut && attente) { clearTimeout(attente); attente = 0; }
-  }
-
-  function mesurer() {
-    var d = dessin.getBoundingClientRect(), a = svg.getBoundingClientRect();
-    if (!a.width) return;
-    geo.k = a.width / 200;
-    geo.cx = a.left - d.left + a.width / 2; geo.cy = a.top - d.top + a.height / 2;
-    var hmax = 0;
-    for (var i = 0; i < pastilles.length; i++) {
-      pastilles[i].w = pastilles[i].el.offsetWidth; pastilles[i].h = pastilles[i].el.offsetHeight;
-      if (i >= 1 && i <= 3) hmax = Math.max(hmax, pastilles[i].h);
-    }
-    var rext = (R + W / 2) * geo.k;
-    geo.hautY = geo.cy - rext - (geo.k > 1.1 ? 12 : 7) - (pastilles[0] ? pastilles[0].h / 2 : 15);
-    var rl = $('.parcours-releve').getBoundingClientRect();
-    geo.fenteX = rl.left - d.left; geo.fenteY = geo.cy + rext - hmax / 2;
-    var se = dom.lignes[2] ? dom.lignes[2].querySelector('.parcours-somme').getBoundingClientRect() : rl;
-    geo.cibleX = se.left - d.left; geo.cibleY = se.top - d.top + se.height / 2;
-    geo.perle = f3(W * geo.k * 0.95);
-  }
-  function remettre() { mesurer(); ecrire(etat(t)); }
-
-  // ── Les pièces que seul le script ajoute : pastilles, perle, boutons ──
-  function pastille(cle, nom, montant, deuxLignes) {
-    var el = document.createElement('span');
-    el.className = 'parcours-pastille' + (deuxLignes ? ' parcours-pastille-2' : '');
-    el.innerHTML = '<i class="parcours-pastille-point" style="background:var(--parcours-' + cle + ')"></i>' +
-      (nom ? '<span class="parcours-pastille-nom">' + nom + '</span>' : '') +
-      '<b class="parcours-pastille-somme">' + montant + '<span class="parcours-u">\u00A0XPF</span></b>';
-    $('.parcours-dessin').appendChild(el);
-    pastilles.push({ el: el, w: 0, h: 0 });
-  }
-  var etapesBoutons = [];
-  function activer() {
-    if (actif) return;
-    actif = true;
-    racine.classList.add('parcours-actif');
-    pastille('creme', 'Salaire', '+\u202F' + somme(REVENU), false);
-    DEP.forEach(function (d) { pastille(d.cat, d.nom, '\u2212\u202F' + somme(d.m), true); });
-    pastille('or', '', '+\u202F' + somme(NON_DEPENSE), false);
-    perle = document.createElement('span'); perle.className = 'parcours-perle'; dessin.appendChild(perle);
-    // Le bouton rond, présent dès l'affiche (on l'atteint au clavier avant même la première lecture).
-    bouton = document.createElement('button');
-    bouton.type = 'button'; bouton.className = 'parcours-bouton';
-    bouton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>';
-    bouton.addEventListener('click', function () { if (lecture) pause(); else jouer(0); });
-    $('.parcours-scene').appendChild(bouton);
-    majBouton();
-    // Chaque titre d'étape devient un bouton : l'animation reprend au début de cette étape.
-    var aide = document.createElement('span');
-    aide.id = 'parcours-aide'; aide.className = 'parcours-lecteur'; aide.textContent = 'Rejoue l\u2019animation \u00E0 partir de cette \u00E9tape.';
-    racine.appendChild(aide);
-    dom.etapes.forEach(function (li, i) {
-      var h = li.querySelector('.parcours-titre'), b = document.createElement('button');
-      b.type = 'button'; b.className = 'parcours-bouton-etape'; b.setAttribute('aria-describedby', 'parcours-aide');
-      while (h.firstChild) b.appendChild(h.firstChild);
-      h.appendChild(b);
-      b.addEventListener('click', function () { jouer(ETAPES[i]); });
-      etapesBoutons.push(b);
-    });
-    remettre();
-    placer(0); // l'affiche
-  }
-  // « Réduire les animations » demandé en cours de route : l'état final, immobile, et des étapes en texte.
-  function desactiver() {
-    if (!actif) return;
-    arreter(); if (attente) { clearTimeout(attente); attente = 0; }
-    placer(FIN);
-    actif = false;
-    racine.classList.remove('parcours-actif');
-    pastilles.forEach(function (p) { p.el.remove(); }); pastilles = [];
-    if (perle) { perle.remove(); perle = null; }
-    if (bouton) { bouton.remove(); bouton = null; }
-    var aide = document.getElementById('parcours-aide'); if (aide) aide.remove();
-    etapesBoutons.forEach(function (b) { var h = b.parentNode; while (b.firstChild) h.insertBefore(b.firstChild, b); b.remove(); });
-    etapesBoutons = [];
-    dom.etapes.forEach(function (li) { li.style.removeProperty('--parcours-a'); li.style.removeProperty('--parcours-p'); });
+    if (lecture && ratio < 0.25) { arreter(); suspendu = true; }
+    var veut = ratio >= 0.6 && !lecture && (suspendu || (!deja && !reduit));
+    if (veut && !attente) {
+      attente = setTimeout(function () {
+        attente = 0;
+        if (ratio < 0.6 || lecture) return;
+        if (suspendu) demarrer();
+        else if (!deja && !reduit) { deja = true; n = 1; t = 0; majEtape(false); poser(); demarrer(); }
+      }, 500);
+    } else if (!veut) annulerAttente();
+    if (inviter.attend && ratio > 0.3 && !lecture && !clique) { inviter.attend = false; inviter(); }
   }
 
   // ── Mise en route ──
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var avecIO = 'IntersectionObserver' in window;
-  racine.parcours = {
-    duree: FIN,
-    etapes: ETAPES.slice(),
-    etat: etat,
-    placer: function (x) { pause(); if (actif) placer(x); },
-    jouer: function (x) { jouer(typeof x === 'number' ? x : 0); },
-    pause: pause,
-    lit: function () { return lecture; },
-    temps: function () { return t; }
-  };
-  if (mq && mq.matches) return; // le balisage montre déjà l'état final
-  activer();
-  if (avecIO) {
-    new IntersectionObserver(function (es) { ratio = es[es.length - 1].intersectionRatio; surVue(); }, { threshold: [0, 0.25, 0.5] }).observe(dessin);
-  } else {
-    placer(FIN); vu = true; majBouton(); // sans moyen de savoir quand elle est vue : l'image finale, et « Revoir »
+  reduit = !!(mq && mq.matches);
+  racine.classList.add('parcours-actif');
+  $$('[hidden]').forEach(function (el) { if (el.matches('.parcours-frise, .parcours-commandes')) el.hidden = false; });
+  if (!reduit) {
+    toile = document.createElement('canvas'); toile.className = 'parcours-perles';
+    dessin.appendChild(toile); ctx = toile.getContext('2d');
   }
-  if ('ResizeObserver' in window) new ResizeObserver(function () { if (actif) remettre(); }).observe(dessin);
-  else window.addEventListener('resize', function () { if (actif) remettre(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (actif) remettre(); });
+  function clic(k) { clique = true; clearTimeout(rappel); inviter.attend = false; aller(k, { dire: true }); }
+  suivant.addEventListener('click', function () { clic(n === 4 ? 1 : n + 1); });
+  retour.addEventListener('click', function () { if (n > 1) clic(n - 1); });
+  onglets.forEach(function (b, i) { b.addEventListener('click', function () { clic(i + 1); }); });
+
+  racine.parcours = {
+    durees: DUREES.slice(),
+    etape: function () { return n; },
+    temps: function () { return t; },
+    etat: etat,
+    argent: argent,
+    placer: function (k, x) {
+      annulerAttente(); suspendu = false; deja = true; arreter();
+      n = Math.max(1, Math.min(4, Math.round(+k) || 1)); majEtape(false);
+      t = Math.max(0, Math.min(DUREES[n - 1], +x || 0)); poser();
+    },
+    aller: function (k, o) { aller(k, o); },
+    pause: pause,
+    lit: function () { return lecture; }
+  };
+
+  mesurer();
+  // Le départ : l'anneau vide (ou, sans mouvement, la fin de l'étape 1).
+  n = 1; t = reduit ? DUREES[0] : 0; deja = reduit; majEtape(false); poser();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { ratio = es[es.length - 1].intersectionRatio; surVue(); }, { threshold: [0, 0.25, 0.6, 1] }).observe(dessin);
+  } else if (!reduit) { t = DUREES[0]; deja = true; poser(); }
+  if ('ResizeObserver' in window) new ResizeObserver(function () { mesurer(); poser(); }).observe(dessin);
+  else window.addEventListener('resize', function () { mesurer(); poser(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { mesurer(); poser(); });
   if (mq) {
-    var surChange = function () { if (mq.matches) desactiver(); };
+    var surChange = function () {
+      if (!mq.matches || reduit) return;
+      reduit = true; deja = true; annulerAttente();
+      if (lecture || suspendu) finir(false);
+      clearTimeout(rappel); suivant.classList.remove('parcours-invite');
+      if (toile) { toile.remove(); toile = null; ctx = null; }
+    };
     if (mq.addEventListener) mq.addEventListener('change', surChange); else if (mq.addListener) mq.addListener(surChange);
   }
 })();

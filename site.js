@@ -1,7 +1,7 @@
 // HOTU, page de présentation. Aucune dépendance, aucun stockage, aucun appel réseau.
 // Ce qui bouge, et rien d'autre : la barre du haut, les films de l'app et le schéma « Comment ça marche »
-// (parcours.js) ; une fois chacun, jamais deux à la fois.
-// Sans script, la page est complète et immobile.
+// (parcours.js), jamais deux à la fois ; l'entrée des titres et des cartes au défilement, une fois.
+// (Le halo du premier écran est en CSS.) Sans script, rien n'est caché.
 (function () {
   'use strict';
   var html = document.documentElement;
@@ -134,16 +134,30 @@
     document.addEventListener('parcours:fin', function () { chercher(); });
   }
 
-  // ── Copier l'adresse (pour qui n'a pas de logiciel de messagerie) ──
-  $$('.copier').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var txt = b.getAttribute('data-copie'), ok = b.parentNode.querySelector('.copie-ok');
-      var fini = function () { ok.textContent = 'Adresse copiée.'; setTimeout(function () { ok.textContent = ''; }, 3000); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(fini, choisir);
-      else choisir();
-      function choisir() { var s = getSelection(), r = document.createRange(); r.selectNodeContents($('#adresse')); s.removeAllRanges(); s.addRange(r); ok.textContent = 'Adresse sélectionnée\u00A0: copiez-la.'; }
+  // ── L'entrée au défilement : les titres de section et les cartes entrent une seule fois (fondu et glissement de
+  //    14 px, 450 ms, 70 ms d'écart entre voisines). Seul ce qui est sous l'écran au démarrage est caché : rien ne
+  //    clignote, et une page rouverte au milieu montre tout de suite ce qui est à l'écran. Rien en mouvement réduit.
+  //    Une fois entré, l'élément retrouve son état ordinaire (classes et délai retirés). ──
+  if (!calme && avecIO) {
+    var aVoir = $$('.sec > .grille > h2.titre, .tete > h2.titre, .aussi, .carte, .vig, .prive-carte').filter(function (el) {
+      // Les cartes de la rangée qui glisse (téléphone) restées à droite de l'écran ne sont pas cachées : elles
+      // arrivent sous le doigt, déjà là.
+      var r = el.getBoundingClientRect();
+      return !el.closest('#parcours, .hero') && r.top > window.innerHeight && r.left < window.innerWidth;
     });
-  });
+    var ioEntree = new IntersectionObserver(function (entrees) {
+      var n = 0;
+      entrees.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target, d = Math.min(n++, 4) * 70;
+        ioEntree.unobserve(el);
+        el.style.transitionDelay = d + 'ms';
+        el.classList.add('vu');
+        setTimeout(function () { el.classList.remove('apparait', 'vu'); el.style.transitionDelay = ''; }, d + 500);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    aVoir.forEach(function (el) { el.classList.add('apparait'); ioEntree.observe(el); });
+  }
 
   // ── La rangée des détails (téléphone) : un arrêt du clavier seulement quand elle défile, et ses images chargées
   //    avant d'arriver à l'écran (les cartes du bord ne restent jamais vides). ──

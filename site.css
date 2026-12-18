@@ -1,8 +1,8 @@
 /* HOTU, page de présentation. Deux fonds : nuit et crème, des cartes blanches ou nuit posées dessus.
    Un seul accent, l'or : boutons, chiffres mis en avant, petits repères. Le lagon et l'émeraude ne vivent que dans
    le schéma « Comment ça marche » et dans les écrans de l'app. Ce qui bouge : la barre du haut, les films de l'app
-   et le schéma « Comment ça marche » (une fois chacun, jamais deux à la fois), les réponses au survol, l'ouverture
-   des questions. */
+   et le schéma « Comment ça marche » (jamais deux à la fois), l'entrée des cartes et des titres au défilement (une
+   fois), le halo doré derrière le téléphone du premier écran (lent), les survols, l'ouverture des questions. */
 
 /* Polices : Roboto Flex réduite (licence : fonts/ofl.txt). Texte : axes wght et wdth. */
 @font-face {
@@ -67,8 +67,10 @@
   --marge: 20px; --rayon: 24px;
   --colonne: 1200px;
   --mesure: min(34em, 560px);
-  /* Marges des sections : 56 px sur téléphone, 80 px au plus sur ordinateur. */
-  --respire: clamp(56px, 47.2px + 2.47vw, 80px);
+  /* Marges des sections : 64 px sur téléphone (390), 108 px au plus sur ordinateur (dès 1 280). */
+  --respire: clamp(64px, 44.7px + 4.94vw, 108px);
+  /* Entre deux cartes : 18 px sur téléphone, 24 px dès 700 px. */
+  --ecart: 18px;
   /* Le téléphone : environ 240 px sur un téléphone de 390, 272 au plus ; lié à la hauteur de la fenêtre
      pour tenir entier dans l'écran avec son titre (hauteur de l'appareil : 2,09 × sa largeur). */
   --pw: clamp(190px, min(62vw, 30vh), 272px);
@@ -77,14 +79,14 @@
   --ombre: 0, 0, 0;
 }
 @supports (height: 1svh) { :root { --pw: clamp(190px, min(62vw, 30svh), 272px); --pw-hero: clamp(190px, min(62vw, 27svh), 272px); } }
-@media (min-width: 700px) { :root { --marge: 40px; --rayon: 32px; } }
+@media (min-width: 700px) { :root { --marge: 40px; --rayon: 32px; --ecart: 24px; } }
 @media (min-width: 1100px) { :root { --marge: 56px; --rayon: 40px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--encre); color: #fff;
-  font-family: var(--police-texte); font-weight: 450; font-size: var(--t-corps); line-height: 1.5;
+  font-family: var(--police-texte); font-weight: 450; font-size: var(--t-corps); line-height: 1.58;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
@@ -102,7 +104,6 @@ p, li, summary, .chapeau { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
 .evitement { position: absolute; left: 12px; top: -80px; z-index: 50; background: var(--or); color: var(--encre); padding: 12px 18px; border-radius: 999px; text-decoration: none; font-weight: 650; }
 .evitement:focus { top: 12px; }
-.c-or { color: var(--or); }
 
 /* ── Grille et sections ── */
 .grille { width: min(var(--colonne), 100% - 2 * var(--marge)); margin-inline: auto; position: relative; }
@@ -138,10 +139,18 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
   transition: background-color .15s;
 }
 @media (hover: hover) { .bouton:hover { background: var(--or-clair); } }
-.bouton-petit { min-height: 44px; padding: 0 18px; font-size: 16px; }
-/* Le second bouton : un contour, sur la nuit. */
-.bouton-second { background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .34); }
-@media (hover: hover) { .bouton-second:hover { background: rgba(255, 255, 255, .08); } }
+
+/* ── Les pastilles des boutiques : « Bientôt disponible sur … ». Dessinées par nous, sans logo. Ni lien ni bouton :
+      pas de survol, pas de main, pas de focus ; un fond à peine plus clair que la nuit et un filet fin, pour qu'on
+      lise « ça arrive » et pas « ça ne marche pas ». ── */
+.boutiques { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.boutique {
+  display: flex; flex-direction: column; justify-content: center; min-height: 54px; padding: 7px 18px 8px;
+  border-radius: 13px; background: var(--nuit-carte); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+  cursor: default; line-height: 1.15; white-space: nowrap;
+}
+.boutique-sur { font-size: 11.5px; font-weight: 550; color: var(--brume); letter-spacing: .01em; }
+.boutique-nom { font-size: 17.5px; font-weight: 650; color: #fff; letter-spacing: -.005em; }
 
 /* ── La barre du haut ── */
 .barre { position: absolute; inset: 0 0 auto; z-index: 40; padding: 10px calc(var(--marge) - 10px); transition: transform .5s cubic-bezier(.22, 1, .36, 1); --focus: #fff; }
@@ -152,11 +161,13 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 }
 .marque { display: flex; align-items: center; min-height: 44px; padding: 6px 4px; border-radius: 10px; }
 .marque-mot { width: 92px; height: auto; overflow: visible; }
-.barre-liens { display: none; margin-left: auto; gap: 6px; }
-.barre-liens a { text-decoration: none; font-weight: 560; font-size: 16px; padding: 10px 14px; border-radius: 999px; transition: background-color .15s; }
+/* Les liens des sections, à droite. Sur un téléphone, seul « Comment ça marche » reste : la barre garde une raison
+   d'être, sans se charger. */
+.barre-liens { display: flex; margin-left: auto; gap: 6px; }
+.barre-liens a { display: flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 560; font-size: 16px; padding: 0 14px; border-radius: 999px; transition: background-color .15s; }
 .barre-liens a:hover { background: rgba(255, 255, 255, .1); }
-.barre .bouton-petit { margin-left: auto; }
-@media (min-width: 900px) { .barre-liens { display: flex; } .barre-liens + .bouton { margin-left: 10px; } .marque-mot { width: 104px; } }
+@media (max-width: 619px) { .barre-liens a:not(:first-child) { display: none; } }
+@media (min-width: 900px) { .marque-mot { width: 104px; } }
 .barre.pastille .barre-in { background: var(--encre); box-shadow: 0 16px 34px -18px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .js .barre { position: fixed; } /* sans script, la barre reste en haut de la page */
 .barre.cachee { transform: translateY(-110%); }
@@ -213,17 +224,29 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .points svg { width: 18px; height: 18px; flex: none; }
 
 /* ── 1. Premier écran ── */
-.hero { padding-top: 96px; padding-bottom: 56px; background: radial-gradient(50% 60% at 76% 48%, #16233D 0%, rgba(22, 35, 61, 0) 72%), var(--encre); }
-.hero-grille { display: grid; gap: 36px; }
-.etiquette { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(255, 190, 61, .12); color: var(--or); font-size: var(--t-petit); font-weight: 650; letter-spacing: .01em; margin-bottom: 16px; }
-.hero-sous { margin-top: 18px; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.bientot { margin-top: 14px; font-size: var(--t-petit); color: var(--brume); }
-.hero .points { margin-top: 18px; color: #fff; }
+/* L'air au-dessus et au-dessous suit la hauteur de la fenêtre : le premier écran tient en entier dès 1280 × 600. */
+.hero { padding-top: clamp(96px, 14vh, 132px); padding-bottom: clamp(56px, 10vh, 96px); background: radial-gradient(50% 60% at 76% 48%, #16233D 0%, rgba(22, 35, 61, 0) 72%), var(--encre); }
+@supports (height: 1svh) { .hero { padding-top: clamp(96px, 14svh, 132px); padding-bottom: clamp(56px, 10svh, 96px); } }
+.hero-grille { display: grid; gap: 40px; }
+.hero-sous { margin-top: 20px; }
+.hero .appel { margin-top: 28px; }
+.hero .boutiques { margin-top: 16px; }
+.hero .points { margin-top: 22px; color: #fff; }
 /* Le téléphone et son bouton (48 px à sa droite) tiennent ensemble dans leur colonne. */
 .hero-tel { display: flex; justify-content: center; container-type: inline-size; }
-.tel-hero { --pw: clamp(190px, min(var(--pw-hero), 100cqi - 48px), 272px); margin-right: 48px; }
-@media (max-width: 759px) { .hero { padding-top: 88px; } }
+.tel-hero { --pw: clamp(190px, min(var(--pw-hero), 100cqi - 48px), 272px); margin-right: 48px; isolation: isolate; }
+/* Derrière le téléphone, un halo doré très doux qui respire lentement (9 s par cycle) ; immobile en mouvement réduit. */
+.tel-hero::before {
+  content: ''; position: absolute; z-index: -1; inset: -20% -55%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 190, 61, .22), rgba(255, 190, 61, .09) 50%, rgba(255, 190, 61, 0));
+  opacity: .85; animation: halo 4.5s ease-in-out infinite alternate;
+}
+@keyframes halo { from { opacity: .6; transform: scale(.95); } to { opacity: 1; transform: scale(1.04); } }
+/* Le halo déborde de sa colonne : il ne doit jamais élargir la page (sur téléphone, il sortait de 22 px à droite).
+   Coupé au bord de l'écran seulement, jamais en hauteur (l'ombre du téléphone reste entière). */
+@supports (overflow-x: clip) { .hero { overflow-x: clip; } }
+@supports not (overflow-x: clip) { .tel-hero::before { inset: -20% -8%; } }
+@media (max-width: 759px) { .hero { padding-top: 92px; padding-bottom: 64px; } }
 @media (min-width: 760px) {
   .hero-grille { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; column-gap: 48px; }
   .hero-texte { max-width: 580px; }
@@ -237,24 +260,25 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
   .tete { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: baseline; max-width: none; }
   .chapeau-sec { margin-top: 0; }
 }
-.legende { margin-top: 28px; font-size: var(--t-petit); font-weight: 600; color: var(--brume); }
+.legende { margin-top: 40px; max-width: 62em; text-wrap: balance; font-size: var(--t-petit); font-weight: 600; color: var(--brume); }
 /* Les quatre étapes et leur schéma animé : le « parcours », entre les repères du même nom dans index.html.
    Sa feuille (parcours.css) et son script (parcours.js) sont à part ; ici, seulement sa place dans la section. */
 #parcours { margin-top: 16px; }
 @media (min-width: 960px) { #parcours { margin-top: 18px; } }
-.note { margin-top: 14px; font-size: var(--t-petit); color: var(--brume); }
-.marche-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 32px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .1); }
-.phrase-forte { font-size: var(--t-h3); font-weight: 620; line-height: 1.3; max-width: 34em; }
-.montant { font-family: var(--police-chiffres); font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+/* La section se termine sur le schéma : sa marge basse est celle de toutes les sections (--respire). */
 
-/* ── 3. Fonctions : des cartes serrées ── */
-#fonctions > .grille > .titre { margin-bottom: 28px; }
-.fonctions { display: grid; gap: 16px; }
+/* ── 3. Fonctions : six cartes ── */
+#fonctions > .grille > .titre { margin-bottom: 40px; }
+.fonctions { display: grid; gap: var(--ecart); }
 .carte { display: flex; flex-direction: column; padding: 24px; border-radius: 24px; background: #fff; color: var(--encre); box-shadow: 0 1px 0 rgba(90, 60, 10, .06), 0 16px 34px -26px rgba(90, 60, 10, .35); }
-.carte > p { margin-top: 8px; font-size: var(--t-carte); color: var(--gris-texte); }
+@media (min-width: 700px) { .carte { padding: 32px; border-radius: 28px; } }
+.carte > p { margin-top: 10px; font-size: var(--t-carte); color: var(--gris-texte); }
 .carte-nuit { background: var(--encre); color: #fff; --focus: #fff; }
 .carte-nuit > p { color: var(--brume); }
-.carte-nuit > .gros { margin-top: 14px; font: 750 var(--t-chiffre) / 1.1 var(--police-chiffres); font-variant-numeric: tabular-nums; letter-spacing: -.015em; color: var(--or); }
+.carte-nuit > .gros { margin-top: 16px; font: 750 var(--t-chiffre) / 1.1 var(--police-chiffres); font-variant-numeric: tabular-nums; letter-spacing: -.015em; color: var(--or); text-wrap: balance; }
+/* Une image d'app et sa petite légende, l'une sous l'autre. */
+.visuel-legende { flex-direction: column; gap: 12px; }
+.visuel-legende figcaption { max-width: 350px; font-size: var(--t-petit); line-height: 1.45; color: var(--gris-texte); text-align: center; text-wrap: balance; }
 /* Le visuel prend la place qui reste dans la carte, centré. */
 .visuel { flex: 1; display: flex; align-items: center; justify-content: center; margin-top: 20px; container-type: inline-size; }
 /* Dans une carte haute (étirée à la hauteur de sa rangée), le téléphone reste près de son titre. */
@@ -263,9 +287,15 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .visuel .tel { --pw: clamp(190px, min(30vh, 100cqi - 48px), 264px); margin-right: 48px; --ombre: 90, 60, 10; }
 @supports (height: 1svh) { .visuel .tel { --pw: clamp(190px, min(30svh, 100cqi - 48px), 264px); } }
 .extrait { width: min(100%, 350px); height: auto; border-radius: 12px; box-shadow: 0 12px 22px -14px rgba(10, 18, 34, .45); }
-.extrait-forfait { width: min(100%, 280px); }
-.pile { display: grid; gap: 16px; }
-.fonctions-bas { display: grid; gap: 16px; }
+/* Téléphone : les captures d'app des cartes mordent de 12 px sur la marge de la carte, pour que leurs petits mots
+   restent lisibles (vignettes.mjs). */
+@media (max-width: 699px) {
+  .carte .extrait, .carte .lignes-app { width: min(100% + 24px, 350px); margin-inline: -12px; max-width: none; }
+  .carte .objectifs { width: calc(100% + 24px); margin-inline: -12px; gap: 10px; }
+  .carte .objectifs li { width: min(180px, calc(50% - 5px)); }
+}
+.pile { display: grid; gap: var(--ecart); }
+.fonctions-bas { display: grid; gap: var(--ecart); }
 .lignes-app { display: grid; gap: 8px; width: min(100%, 350px); }
 .lignes-app img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 10px 20px -14px rgba(10, 18, 34, .5); }
 .objectifs { display: flex; justify-content: center; gap: 14px; width: 100%; }
@@ -274,33 +304,43 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 @media (min-width: 700px) {
   .fonctions-bas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Tablette et petit ordinateur : les deux téléphones côte à côte, puis les trois cartes, puis les deux larges. */
+/* Tablette et petit ordinateur : les deux téléphones côte à côte, puis les deux cartes du milieu côte à côte, puis
+   les deux larges. */
 @media (min-width: 700px) and (max-width: 1239px) {
   .fonctions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "c1 c5" "pile pile" "bas bas"; }
   .fonctions > .carte-haute:first-child { grid-area: c1; }
   .fonctions > .carte-haute:nth-child(3) { grid-area: c5; }
   .pile { grid-area: pile; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pile > .carte-nuit { grid-column: 1 / -1; }
   .fonctions-bas { grid-area: bas; }
 }
-/* Ordinateur : C1 et C5 en cartes hautes de part et d'autre, les trois autres empilées au milieu. */
+/* Ordinateur : C1 et C5 en cartes hautes de part et d'autre, les deux autres l'une sur l'autre au milieu, qui se
+   partagent la hauteur des cartes hautes ; le chiffre et l'image se centrent dans leur place. */
 @media (min-width: 1240px) {
   .fonctions { grid-template-columns: 360px minmax(0, 1fr) 360px; }
   .fonctions-bas { grid-column: 1 / -1; }
+  .pile { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .pile > .carte-nuit > .gros { flex: 1; display: flex; align-items: center; margin-block: 12px; }
 }
-/* Les cartes hautes s'étirent à la hauteur de la pile du milieu : le téléphone se centre dans la place libre, pour
+/* Les cartes hautes s'étirent à la hauteur de leur rangée : le téléphone se centre dans la place libre, pour
    qu'aucun vide ne reste d'un seul tenant sous lui, à toutes les hauteurs de fenêtre (sur un portable de 600 à 730 px
    de haut, resté en haut, il laissait environ 200 px vides sous lui). */
 @media (min-width: 1240px) {
   .carte-haute .visuel { align-items: center; }
 }
 
-/* « Et aussi » : six petites cartes */
-.aussi { margin-top: 48px; }
-.defil { margin-top: 20px; }
-.vignettes { display: grid; gap: 16px; }
+/* « Et aussi » : cinq petites cartes. Ordinateur : deux grandes (les deux images qui se lisent), puis trois. */
+.aussi { margin-top: 64px; }
+@media (min-width: 900px) { .aussi { margin-top: 72px; } }
+.defil { margin-top: 24px; }
+.vignettes { display: grid; gap: var(--ecart); }
 /* Deux rangées : l'image prend ce qui reste au-dessus de la légende, sans jamais descendre dessus. */
-.vig { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 18px; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgba(90, 60, 10, .06), 0 16px 34px -26px rgba(90, 60, 10, .35); }
+.vig { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 20px; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgba(90, 60, 10, .06), 0 16px 34px -26px rgba(90, 60, 10, .35); }
+@media (min-width: 900px) { .vig { padding: 24px; border-radius: 24px; } }
+/* La capture des habitudes, cadrée sur ce qui se lit (sans ses marges ni le bouton du bas) et aussi grande que la
+   place le permet : ses plus petits mots restent à 9 px ou plus. Cadre : x 30 à 1020, y 70 à 745 de l'image de 1050 px. */
+.vig-app.vig-histo { container-type: size; }
+.histo { position: relative; flex: none; width: min(100cqw, 100cqh * 990 / 675); aspect-ratio: 990 / 675; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 12px 22px -14px rgba(10, 18, 34, .45), 0 0 0 1px rgba(10, 18, 34, .05); }
+.histo img { position: absolute; left: -3.03%; top: -10.37%; width: 106.06%; max-width: none; height: auto; }
 .vig > p { font-size: 16px; font-weight: 650; line-height: 1.3; max-width: 26ch; }
 /* En flex, la hauteur de l'image (max-height: 100 %) se règle sur celle de la place : en grille, elle l'ignorait. */
 .vig-app { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; height: 100%; }
@@ -320,26 +360,36 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .notif-t b { color: #fff; font-weight: 650; }
 .notif-t i { font-style: normal; font-family: var(--police-chiffres); font-variant-numeric: tabular-nums; font-size: 13px; }
 .notif-m { grid-column: 1 / -1; font-size: 17px; font-weight: 600; line-height: 1.25; }
-/* Les devises : le franc Pacifique à pleine encre, les autres à demi (3,5 pour 1 sur le blanc) ; 40 px au plus,
-   centrées comme le contenu des autres cartes. */
-.devises { container-type: inline-size; }
-.devises span { display: block; white-space: pre; font: 680 min(13cqi, 40px) / 1.05 var(--police-titre); font-variation-settings: 'wdth' var(--chasse-titre); letter-spacing: -.01em; color: rgba(10, 18, 34, .5); }
-.devises b { font-weight: inherit; color: var(--encre); }
+/* Le texte du rappel du soir est celui de l'app (src/screens/rappels/plan.ts, SOIR_TEXT) : un titre, puis une ligne. */
+.notif-s { grid-column: 1 / -1; margin-top: -6px; font-size: 15px; line-height: 1.3; color: var(--brume); }
 .classeur { display: grid; grid-template-columns: 22px auto repeat(3, 1fr); width: 100%; border: 1px solid #c9d1c3; font: 500 11.5px/1.2 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #1d1d1d; background: #fff; }
 .classeur span { padding: 5px 5px; border-right: 1px solid #e1e5dd; border-bottom: 1px solid #e1e5dd; white-space: nowrap; text-align: right; }
 .classeur span:nth-child(5n + 2) { text-align: left; }
 .classeur .cl-c, .classeur .cl-r { background: #f1f3ef; color: #5f6b5a; text-align: center; font-size: 10.5px; }
 .classeur .cl-t { background: #1f6f43; color: #fff; font-weight: 700; }
-/* Téléphone et tablette : une rangée qu'on fait glisser du doigt. */
+/* Téléphone et tablette : une rangée qu'on fait glisser du doigt ; la carte des habitudes y est plus large, pour
+   que sa capture se lise. */
 @media (max-width: 899px) {
   .defil { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--marge); margin-inline: calc(-1 * var(--marge)); scrollbar-width: none; border-radius: 22px; }
   .defil::-webkit-scrollbar { display: none; }
   .defil:focus-visible { outline-offset: -3px; }
-  .vignettes { grid-auto-flow: column; grid-auto-columns: min(74vw, 300px); padding: 6px var(--marge) 20px; width: max-content; }
-  .vig { scroll-snap-align: start; height: 300px; }
+  .vignettes { display: flex; padding: 6px var(--marge) 20px; width: max-content; }
+  .vig { flex: none; width: min(74vw, 300px); height: 300px; scroll-snap-align: start; }
+  .v-histo { width: min(92vw, 360px); padding-inline: 14px; }
 }
+/* Ordinateur : une grille de six colonnes ; en haut les habitudes et le fichier Excel (trois colonnes chacun), dessous
+   le thème, le rappel et le jour de paie (deux colonnes chacun). */
 @media (min-width: 900px) {
-  .vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 236px; gap: 16px; }
+  .vignettes { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 340px 264px; }
+  .v-histo { grid-area: 1 / 1 / 2 / 4; }
+  .v-excel { grid-area: 1 / 4 / 2 / 7; }
+  .v-theme { grid-area: 2 / 1 / 3 / 3; }
+  .v-rappel { grid-area: 2 / 3 / 3 / 5; }
+  .v-paie { grid-area: 2 / 5 / 3 / 7; }
+  .v-excel .classeur { max-width: 460px; font-size: 14px; }
+  .v-excel .classeur span { padding: 7px 8px; }
+  .v-excel .classeur .cl-c, .v-excel .classeur .cl-r { font-size: 12.5px; }
+  .v-excel .classeur { grid-template-columns: 28px auto repeat(3, 1fr); }
 }
 
 /* ── 4. Confidentialité : une carte nuit ── */
@@ -358,33 +408,29 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 }
 
 /* ── 5. Questions : le titre à gauche, les questions à droite ── */
-.q-grille { display: grid; gap: 20px; }
+.q-grille { display: grid; gap: 28px; }
 .faq details { border-top: 1.5px solid rgba(10, 18, 34, .14); }
 .faq details:last-child { border-bottom: 1.5px solid rgba(10, 18, 34, .14); }
-.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 44px; padding: 13px 4px; font-size: clamp(17px, 16.12px + .2247vw, 19px); font-weight: 650; line-height: 1.3; transition: color .15s; }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 44px; padding: 17px 4px; font-size: clamp(17px, 16.12px + .2247vw, 19px); font-weight: 650; line-height: 1.3; transition: color .15s; }
 .faq summary::-webkit-details-marker { display: none; }
 @media (hover: hover) { .faq summary:hover { color: var(--gris-texte); } }
 .faq summary svg { flex: none; width: 22px; height: 22px; transition: transform .2s; }
 .faq details[open] summary svg { transform: rotate(45deg); }
-.faq details p { padding: 0 4px 18px; max-width: var(--mesure); color: var(--gris-texte); }
+.faq details p { padding: 0 4px 22px; max-width: var(--mesure); color: var(--gris-texte); }
 @media (min-width: 900px) {
   .q-grille { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 48px; align-items: start; }
 }
 
-/* ── 6. Sortie ── */
-.sortie { background: radial-gradient(50% 80% at 20% 0%, #16233D 0%, rgba(22, 35, 61, 0) 70%), var(--encre); }
-.sortie-grille { display: grid; gap: 20px; align-items: start; }
-.sortie-grille > .titre { max-width: 520px; }
-.sortie .appel { margin-top: 22px; }
-.adresse { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-family: var(--police-chiffres); font-weight: 600; font-size: 17px; }
-.copier { min-height: 44px; border: 1.5px solid rgba(255, 255, 255, .5); background: none; border-radius: 999px; padding: 0 16px; font-family: var(--police-texte); font-weight: 650; font-size: 15px; cursor: pointer; transition: background-color .15s, color .15s; }
-.copier:hover { background: #fff; color: var(--encre); }
-.copie-ok { font-family: var(--police-texte); font-size: 15px; font-weight: 600; }
-.marque-note { display: flex; align-items: center; gap: 12px; margin-top: 24px; font-size: var(--t-petit); color: var(--brume); max-width: 34em; }
-.marque-note svg { width: 30px; height: 30px; flex: none; overflow: visible; }
-@media (min-width: 900px) {
-  .sortie-grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; }
-}
+/* ── 6. Sortie : au centre, le titre, les deux pastilles, puis le contact ── */
+/* En bas, un peu moins que --respire : le filet du pied suit (aucune bande vide de plus de 140 px). */
+.sortie { padding-bottom: calc(var(--respire) * .8); background: radial-gradient(50% 80% at 50% 0%, #16233D 0%, rgba(22, 35, 61, 0) 70%), var(--encre); }
+.sortie-grille { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sortie-grille > .titre { max-width: 640px; }
+.sortie .boutiques { justify-content: center; margin-top: 32px; }
+.sortie .boutique { text-align: left; }
+.contact { margin-top: 28px; font-size: var(--t-petit); color: var(--brume); }
+/* Lien dans une ligne de texte : 44 px de zone de toucher, par un remplissage qui ne déplace rien. */
+.contact a { padding-block: 13px; color: #fff; font-weight: 600; text-underline-offset: 4px; }
 
 /* ── Pied de page ── */
 .pied { padding: 0 0 40px; }
@@ -414,6 +460,13 @@ h3.titre { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.005em; }
 .introuvable-sous { margin-top: 18px; font-size: var(--t-h3); font-weight: 600; line-height: 1.3; color: var(--brume); }
 .introuvable .appel { margin-top: 28px; }
 
+/* ── L'entrée au défilement : les titres de section et les cartes, une seule fois. site.js ne pose la classe que sur
+      ce qui est hors de l'écran à son démarrage (rien ne clignote), jamais en mouvement réduit ; sans script, rien
+      n'est caché. ── */
+.apparait { opacity: 0; transform: translateY(14px); transition: opacity .45s cubic-bezier(.22, 1, .36, 1), transform .45s cubic-bezier(.22, 1, .36, 1); }
+.apparait.vu { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .apparait { opacity: 1; transform: none; }
 }

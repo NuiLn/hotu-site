@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/hotu-titre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hotu-texte.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=bd4bb433">
-<link rel="stylesheet" href="parcours.css?v=a2f689bc">
+<link rel="stylesheet" href="site.css?v=648166e9">
+<link rel="stylesheet" href="parcours.css?v=1712ddc0">
 </head>
 <body>
 
@@ -74,7 +74,6 @@
 <a href="#fonctions">Fonctions</a>
 <a href="#questions">Questions</a>
 </nav>
-<a class="bouton bouton-petit" href="#sortie">Me prévenir</a>
 </div>
 </header>
 
@@ -84,14 +83,14 @@
 <section class="sec nuit hero" id="haut" data-couleur="#0A1222">
 <div class="grille hero-grille">
 <div class="hero-texte">
-<p class="etiquette">Application de budget</p>
 <h1 class="titre">Épargnez&nbsp;d’abord. Dépensez&nbsp;ensuite.</h1>
 <p class="texte hero-sous">HOTU est une application de budget. Dès le début du mois, vous décidez ce que vous épargnez et ce que vous allez dépenser. Vous notez vos dépenses, HOTU fait les comptes.</p>
-<div class="actions">
-<a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci">Me prévenir de la sortie</a>
-<a class="bouton bouton-second" href="#marche">Voir comment ça marche</a>
-</div>
-<p class="bientot">Bientôt sur Android et iPhone</p>
+<p class="appel"><a class="bouton" href="#marche">Voir comment ça marche</a></p>
+<!-- Les deux pastilles des boutiques : dessinées par nous, sans logo ; ni lien ni bouton, elles annoncent seulement. -->
+<ul class="boutiques">
+<li class="boutique"><span class="boutique-sur">Bientôt disponible sur</span> <span class="boutique-nom">Google Play</span></li>
+<li class="boutique"><span class="boutique-sur">Bientôt disponible sur</span> <span class="boutique-nom">l’App Store</span></li>
+</ul>
 <ul class="points">
 <li><svg aria-hidden="true" focusable="false"><use href="#coche"/></svg>Sans relier votre banque</li>
 <li><svg aria-hidden="true" focusable="false"><use href="#coche"/></svg>Sans créer de compte</li>
@@ -109,86 +108,81 @@
 </div>
 </section>
 
-<!-- ══ 2. Comment ça marche (nuit) : la légende, les quatre étapes, la note, l’exemple de l’année ══ -->
+<!-- ══ 2. Comment ça marche (nuit) : le chapeau, la légende, puis le schéma des quatre étapes, qui termine la section ══ -->
 <section class="sec nuit suite avant-feuille" id="marche" data-couleur="#0A1222">
 <div class="grille">
 <div class="tete">
 <h2 class="titre">Comment ça marche</h2>
-<p class="texte chapeau-sec">D’habitude, on épargne ce qui reste à la fin du mois. Et souvent, il ne reste rien. Avec HOTU, vous faites l’inverse&nbsp;: votre épargne est fixée dès le début.</p>
+<p class="texte chapeau-sec">D’habitude, on dépense d’abord, et on épargne ce qui reste à la fin du mois. Souvent, il ne reste rien. Avec HOTU, c’est l’inverse&nbsp;: au départ, tout votre salaire compte comme de l’épargne. Vous décidez ensuite ce que vous allez dépenser.</p>
 </div>
-<p class="legende">Exemple&nbsp;: un salaire de 320&#8239;000&nbsp;XPF (francs Pacifique), environ 2&#8239;680&nbsp;€.</p>
+<p class="legende">Exemple&nbsp;: un salaire de 320&#8239;000&nbsp;XPF (francs Pacifique), environ 2&#8239;680&nbsp;€. Dans l’app, l’épargne s’appelle le Coffre.</p>
 <!-- parcours:debut -->
 <div class="parcours" id="parcours">
+  <ol class="parcours-frise" hidden>
+    <li><button type="button" class="parcours-onglet"><span class="parcours-rond" aria-hidden="true">1</span><span class="parcours-onglet-nom">Revenu</span></button></li>
+    <li><button type="button" class="parcours-onglet"><span class="parcours-rond" aria-hidden="true">2</span><span class="parcours-onglet-nom">Budget</span></button></li>
+    <li><button type="button" class="parcours-onglet"><span class="parcours-rond" aria-hidden="true">3</span><span class="parcours-onglet-nom">Dépenses</span></button></li>
+    <li><button type="button" class="parcours-onglet"><span class="parcours-rond" aria-hidden="true">4</span><span class="parcours-onglet-nom">Fin du mois</span></button></li>
+  </ol>
   <div class="parcours-scene">
     <div class="parcours-dessin" aria-hidden="true">
+      <div class="parcours-zone">
+        <p class="parcours-pastille parcours-p-salaire"><span class="parcours-p-nom">Salaire</span><span class="parcours-p-somme">+&#8239;320&#8239;000<span class="parcours-u">&nbsp;XPF</span></span></p>
+        <p class="parcours-pastille parcours-p-loyer"><span class="parcours-p-nom">Loyer</span><span class="parcours-p-somme">&minus;&#8239;85&#8239;000<span class="parcours-u">&nbsp;XPF</span></span></p>
+        <p class="parcours-pastille parcours-p-elec"><span class="parcours-p-nom">Électricité</span><span class="parcours-p-somme">&minus;&#8239;10&#8239;400<span class="parcours-u">&nbsp;XPF</span></span></p>
+        <p class="parcours-pastille parcours-p-resto"><span class="parcours-p-nom">Restaurant</span><span class="parcours-p-somme">&minus;&#8239;2&#8239;500<span class="parcours-u">&nbsp;XPF</span></span></p>
+        <p class="parcours-pastille parcours-p-mois"><span class="parcours-m-passe">Le mois passe</span><span class="parcours-m-fin">Fin du mois</span></p>
+      </div>
       <div class="parcours-anneau">
-        <svg class="parcours-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          <defs>
-            <clipPath id="parcours-c-ld"><path d="M100 100L192.995 204.651L159.105 226.912L120.258 238.527L79.711 238.522L40.866 226.898L6.981 204.63L-19.101 173.586L-35.194 136.369L-39.946 96.101L-32.959 56.161L-14.82 19.898L12.95 -9.647L48.022 -29.994L87.454 -39.437Z"/></clipPath>
-            <clipPath id="parcours-c-lv"><path d="M100 100L87.454 -39.437L116.719 -38.998L145.253 -32.485L171.809 -20.181Z"/></clipPath>
-            <clipPath id="parcours-c-ed"><path d="M100 100L238.815 118.174L228.301 156.026L207.684 189.466L178.588 215.862L143.303 233.135L104.609 239.924L65.552 235.696L29.208 220.783Z"/></clipPath>
-            <clipPath id="parcours-c-ev"><path d="M100 100L222.986 33.109L237.637 74.388L238.815 118.174Z"/></clipPath>
-            <filter id="parcours-flou" filterUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240"><feGaussianBlur stdDeviation="4"/></filter>
-          </defs>
-          <circle class="parcours-piste" cx="100" cy="100" r="91"/>
-          <path class="parcours-halo" filter="url(#parcours-flou)" d="M100.334 9.001A91 91 0 0 1 190.938 103.346" stroke-width="12" opacity="0"/>
-          <path class="parcours-arc-neutre" d="" stroke-width="0" opacity="0"/>
-          <g clip-path="url(#parcours-c-ld)"><path class="parcours-arc-lagon parcours-eteint" d="M100.434 190.999A91 91 0 0 1 83.427 10.522" stroke-width="12" opacity="0.24"/></g>
-          <g clip-path="url(#parcours-c-lv)"><path class="parcours-arc-lagon parcours-vif" d="M100.434 190.999A91 91 0 0 1 83.427 10.522" stroke-width="12" opacity="1" style="stroke: rgb(255,190,61)"/></g>
-          <g clip-path="url(#parcours-c-ed)"><path class="parcours-arc-em parcours-eteint" d="M188.735 120.177A91 91 0 0 1 117.327 189.335" stroke-width="12" opacity="0.24"/></g>
-          <g clip-path="url(#parcours-c-ev)"><path class="parcours-arc-em parcours-vif" d="M188.735 120.177A91 91 0 0 1 117.327 189.335" stroke-width="12" opacity="1" style="stroke: rgb(255,190,61)"/></g>
-          <path class="parcours-arc-or" d="M100.334 9.001A91 91 0 0 1 190.938 103.346" stroke-width="12" opacity="1"/>
+        <svg class="parcours-svg" viewBox="0 0 200 200" focusable="false">
+          <defs><filter id="parcours-flou" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+          <circle class="parcours-piste" cx="100" cy="100" r="82"/>
+          <circle class="parcours-onde" cx="100" cy="100" r="82"/>
+          <g class="parcours-tour">
+            <g class="parcours-halos" filter="url(#parcours-flou)" opacity=".5"><use href="#parcours-h-or" opacity=".9"/><use href="#parcours-h-pem" opacity=".5"/><use href="#parcours-h-pla" opacity=".5"/><use href="#parcours-h-dem" opacity=".5"/><use href="#parcours-h-dla" opacity=".5"/><use href="#parcours-h-bem"/><use href="#parcours-h-bla"/></g>
+            <path id="parcours-h-or" class="parcours-arc-or" d="M111.55,18.82A82,82 0 0 1 181.18,88.45"/>
+            <path class="parcours-clair-em" d="M181.18,111.55A82,82 0 0 1 119.46,179.66"/>
+            <path class="parcours-clair-la" d="M96.46,181.92A82,82 0 0 1 88.45,18.82"/>
+            <path id="parcours-h-pem" class="parcours-plein-em" d="M181.18,111.55A82,82 0 0 1 119.46,179.66"/>
+            <path id="parcours-h-pla" class="parcours-plein-la" d="M96.46,181.92A82,82 0 0 1 88.45,18.82"/>
+            <path id="parcours-h-bem" class="parcours-bout-em" d="" opacity="0"/>
+            <path id="parcours-h-bla" class="parcours-bout-la" d="" opacity="0"/>
+            <path id="parcours-h-dem" class="parcours-dep-em" d=""/>
+            <path id="parcours-h-dla" class="parcours-dep-la" d=""/>
+          </g>
         </svg>
         <div class="parcours-centre">
-          <div class="parcours-couche">
-            <p class="parcours-montant" style="opacity: 0"><span class="parcours-n">11&#8239;200</span><span class="parcours-u">&nbsp;XPF</span></p>
-            <p class="parcours-etiquette" style="opacity: 0">pas dépensé</p>
-            <p class="parcours-sous" style="opacity: 0">à la fin du mois</p>
-          </div>
-          <div class="parcours-couche">
-            <p class="parcours-montant"><span class="parcours-n">91&#8239;200</span><span class="parcours-u">&nbsp;XPF</span></p>
-            <p class="parcours-etiquette">d’épargne ce mois-ci</p>
-            <p class="parcours-sous" style="visibility: hidden">&nbsp;</p>
-          </div>
+          <div class="parcours-couche"><span class="parcours-etiquette">Épargne</span><span class="parcours-montant"><span class="parcours-n">80&#8239;000</span><span class="parcours-u">&nbsp;XPF</span></span></div>
+          <div class="parcours-couche" style="opacity: 0"><span class="parcours-etiquette">Épargne</span><span class="parcours-montant"><span class="parcours-n">80&#8239;000</span><span class="parcours-u">&nbsp;XPF</span></span></div>
         </div>
       </div>
       <ul class="parcours-releve">
-        <li class="parcours-ligne" style="--parcours-c: var(--parcours-lagon); --parcours-o: 0; --parcours-b: 1"><i class="parcours-point"></i><span class="parcours-nom">Besoins <span class="parcours-qualif">dépensés</span></span><span class="parcours-somme"><span class="parcours-n">160&#8239;430</span><span class="parcours-u">&nbsp;XPF</span></span></li>
-        <li class="parcours-ligne" style="--parcours-c: var(--parcours-em); --parcours-o: 0; --parcours-b: 1"><i class="parcours-point"></i><span class="parcours-nom">Plaisirs <span class="parcours-qualif">dépensés</span></span><span class="parcours-somme"><span class="parcours-n">68&#8239;370</span><span class="parcours-u">&nbsp;XPF</span></span></li>
-        <li class="parcours-ligne" style="--parcours-c: var(--parcours-or); --parcours-o: 1"><i class="parcours-point"></i><span class="parcours-nom">Épargne</span><span class="parcours-somme"><span class="parcours-n">91&#8239;200</span><span class="parcours-u">&nbsp;XPF</span></span></li>
+        <li class="parcours-ligne parcours-l-e"><span class="parcours-nom">Épargne</span><span class="parcours-somme"><span class="parcours-n">80&#8239;000</span><span class="parcours-u">&nbsp;XPF</span></span><span class="parcours-sous"><span class="parcours-pastille parcours-p-plus"><span class="parcours-p-somme">+&#8239;11&#8239;200<span class="parcours-u">&nbsp;XPF</span></span></span></span></li>
+        <li class="parcours-ligne parcours-l-b"><span class="parcours-nom">Besoins</span><span class="parcours-sommes"><span class="parcours-somme"><span class="parcours-n">165&#8239;000</span><span class="parcours-u">&nbsp;XPF</span></span><span class="parcours-somme parcours-s-bil"><span class="parcours-n">160&#8239;430</span><span class="parcours-u">&nbsp;XPF</span></span></span><span class="parcours-sous"><span class="parcours-qualif">dépensés</span></span></li>
+        <li class="parcours-ligne parcours-l-p"><span class="parcours-nom">Plaisirs</span><span class="parcours-sommes"><span class="parcours-somme"><span class="parcours-n">75&#8239;000</span><span class="parcours-u">&nbsp;XPF</span></span><span class="parcours-somme parcours-s-bil"><span class="parcours-n">68&#8239;370</span><span class="parcours-u">&nbsp;XPF</span></span></span><span class="parcours-sous"><span class="parcours-qualif">dépensés</span></span></li>
       </ul>
     </div>
-    <p class="parcours-lecteur">Exemple&nbsp;: sur un salaire de 320&#8239;000&nbsp;XPF, 80&#8239;000&nbsp;XPF d’épargne sont mis de côté dès le début du mois&nbsp;; 165&#8239;000&nbsp;XPF sont prévus pour les besoins et 75&#8239;000&nbsp;XPF pour les plaisirs. À la fin du mois, 11&#8239;200&nbsp;XPF n’ont pas été dépensés&nbsp;: l’épargne du mois monte à 91&#8239;200&nbsp;XPF.</p>
+    <p class="parcours-lecteur">Exemple&nbsp;: sur un salaire de 320&#8239;000&nbsp;XPF, tout compte d’abord comme de l’épargne. Vous donnez ensuite 165&#8239;000&nbsp;XPF à vos besoins et 75&#8239;000&nbsp;XPF à vos plaisirs&nbsp;: 80&#8239;000&nbsp;XPF restent épargnés. À la fin du mois, 11&#8239;200&nbsp;XPF n’ont pas été dépensés et retournent dans l’épargne, qui monte à 91&#8239;200&nbsp;XPF.</p>
   </div>
-  <ol class="parcours-etapes">
-    <li class="parcours-etape">
-      <h3 class="parcours-titre">Vous indiquez vos revenus.</h3>
-      <p class="parcours-texte">Salaire, allocations, retraite&nbsp;: vous entrez ce que vous recevez ce mois-ci.</p>
-    </li>
-    <li class="parcours-etape">
-      <h3 class="parcours-titre">Votre épargne est fixée dès le début du&nbsp;mois.</h3>
-      <p class="parcours-texte">Vous partagez votre revenu en trois&nbsp;: votre épargne, vos besoins (loyer, courses, factures) et&nbsp;vos plaisirs (restaurants, sorties). Dans l’app, l’épargne s’appelle le Coffre.</p>
-    </li>
-    <li class="parcours-etape">
-      <h3 class="parcours-titre">Vous notez vos dépenses.</h3>
-      <p class="parcours-texte">À chaque achat, vous entrez le montant et sa catégorie. HOTU vous montre ce qu’il vous reste à&nbsp;dépenser, et combien cela fait par jour.</p>
-    </li>
-    <li class="parcours-etape">
-      <h3 class="parcours-titre">Ce que vous n’avez pas dépensé rejoint votre&nbsp;épargne.</h3>
-      <p class="parcours-texte">À la fin du mois, HOTU vous présente le bilan. Vous validez, et l’argent qui n’a pas été dépensé s’ajoute à&nbsp;votre épargne.</p>
-    </li>
-  </ol>
+  <div class="parcours-recit">
+    <ol class="parcours-etapes">
+      <li class="parcours-etape"><span class="parcours-num" aria-hidden="true">1</span><div><h3 class="parcours-titre">Au départ, tout votre salaire compte comme de&nbsp;l’épargne.</h3><p class="parcours-texte">Vous indiquez ce que vous recevez&nbsp;: salaire, allocations, retraite. Pour HOTU, tout est épargné tant que vous n’avez pas décidé de le dépenser. À votre banque, rien ne bouge&nbsp;: c’est une façon de compter.</p></div></li>
+      <li class="parcours-etape"><span class="parcours-num" aria-hidden="true">2</span><div><h3 class="parcours-titre">Ensuite, vous décidez ce que vous allez dépenser.</h3><p class="parcours-texte">Vous donnez un budget à vos besoins (loyer, courses, factures) et un autre à vos plaisirs (restaurants, sorties). Ce que vous ne leur donnez pas reste épargné.</p></div></li>
+      <li class="parcours-etape"><span class="parcours-num" aria-hidden="true">3</span><div><h3 class="parcours-titre">Vous notez vos dépenses.</h3><p class="parcours-texte">À chaque achat, vous entrez le montant et sa catégorie (courses, essence, restaurant…). HOTU vous montre ce qu’il vous reste à dépenser, et combien cela fait par jour.</p></div></li>
+      <li class="parcours-etape"><span class="parcours-num" aria-hidden="true">4</span><div><h3 class="parcours-titre">Ce que vous n’avez pas dépensé retourne dans votre&nbsp;épargne.</h3><p class="parcours-texte">À la fin du mois, HOTU vous présente le bilan. Vous le validez, et ce qui reste de vos budgets s’ajoute à votre épargne.</p></div></li>
+    </ol>
+    <div class="parcours-commandes" hidden>
+      <button type="button" class="parcours-bouton parcours-suivant">Étape suivante</button>
+      <button type="button" class="parcours-bouton parcours-retour">Retour</button>
+    </div>
+  </div>
+  <p class="parcours-lecteur" aria-live="polite"></p>
 </div>
 <!-- parcours:fin -->
-<p class="note">HOTU fonctionne aussi en euros, en dollars américains et en francs suisses.</p>
-<div class="marche-bas">
-<p class="phrase-forte">Exemple&nbsp;: <span class="montant">80&#8239;000&nbsp;XPF</span> d’épargne chaque mois, c’est <span class="montant c-or">960&#8239;000&nbsp;XPF</span> en un&nbsp;an.</p>
-<p class="appel"><a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci">Me prévenir de la sortie</a></p>
-</div>
 </div>
 </section>
 
-<!-- ══ 3. Fonctions (crème) : sept cartes, puis « Et aussi » ══ -->
+<!-- ══ 3. Fonctions (crème) : six cartes, puis « Et aussi » ══ -->
 <section class="sec feuille creme" id="fonctions" data-couleur="#FFF7E8">
 <div class="grille">
 <h2 class="titre">Ce que HOTU fait pour vous</h2>
@@ -211,23 +205,19 @@
 <article class="carte carte-nuit">
 <h3 class="titre">Vous savez combien dépenser par jour.</h3>
 <p class="gros">4&#8239;000&nbsp;XPF par jour</p>
-<p>HOTU calcule ce qu’il vous reste à dépenser jusqu’à la fin du mois, et ce que cela fait par jour. Ici&nbsp;: 52&#8239;000&nbsp;XPF pour 13&nbsp;jours.</p>
+<p>HOTU calcule ce qu’il vous reste à dépenser jusqu’à la fin du mois, et ce que cela fait par jour. Exemple&nbsp;: 52&#8239;000&nbsp;XPF pour 13&nbsp;jours.</p>
 </article>
 <article class="carte">
 <h3 class="titre">Vous êtes prévenu avant de dépasser votre budget.</h3>
-<p>Si vous dépensez trop vite dans une catégorie, les courses par exemple, HOTU vous prévient et vous dit jusqu’à quelle date son budget suffira.</p>
-<div class="visuel"><img class="extrait" src="img/detail-courses.webp" width="350" height="71" loading="lazy" alt="Courses&nbsp;: il reste 6&#8239;500&nbsp;XPF, tient jusqu’au 23."></div>
-</article>
-<article class="carte">
-<h3 class="titre">Vous voyez ce que coûte un abonnement sur un&nbsp;an.</h3>
-<p>Un forfait à 7&#8239;500&nbsp;XPF par mois, c’est 90&#8239;000&nbsp;XPF par an. HOTU vous signale aussi quand son prix augmente.</p>
-<div class="visuel"><img class="extrait extrait-forfait" src="img/detail-forfait.webp" width="344" height="197" loading="lazy" alt="Le forfait&nbsp;: 7&#8239;500&nbsp;XPF chaque mois, 90&#8239;000&nbsp;XPF par an, +500&nbsp;XPF depuis décembre."></div>
+<p>Si vous dépensez trop vite votre budget pour les courses, par exemple, HOTU vous prévient et vous dit jusqu’à quelle date ce budget suffira.</p>
+<figure class="visuel visuel-legende"><img class="extrait" src="img/detail-courses.webp" width="350" height="71" loading="lazy" alt="Courses&nbsp;: il reste 6&#8239;500&nbsp;XPF, tient jusqu’au 23.">
+<figcaption>Ici, il reste 6&#8239;500&nbsp;XPF pour les&nbsp;courses&nbsp;: de quoi tenir jusqu’au&nbsp;23.</figcaption></figure>
 </article>
 </div>
 
 <article class="carte carte-haute">
 <h3 class="titre">Vous savez à l’avance si le mois prochain est couvert.</h3>
-<p>HOTU regarde le mois suivant&nbsp;: votre revenu, votre épargne, vos dépenses déjà prévues et vos habitudes. S’il vous manque de l’argent, vous le voyez à temps pour ajuster.</p>
+<p>HOTU regarde le mois suivant&nbsp;: votre revenu, votre épargne, vos dépenses déjà prévues et vos dépenses habituelles. S’il risque de vous manquer de l’argent, vous le voyez avant, et vous pouvez ajuster.</p>
 <div class="visuel">
 <figure class="tel tel-clair" data-film="films/janvier.mp4" data-nom="de janvier">
 <div class="tel-corps"><div class="tel-cadre"><div class="tel-ecran">
@@ -259,11 +249,11 @@
 </div>
 </div>
 
-<!-- Et aussi : six petites cartes ; sur téléphone, une rangée qu’on fait glisser. -->
+<!-- Et aussi : cinq petites cartes (sur ordinateur, deux grandes puis trois) ; sur téléphone, une rangée qu’on fait glisser. -->
 <h3 class="titre aussi" id="t-aussi">Et aussi</h3>
 <div class="defil" role="region" aria-labelledby="t-aussi" tabindex="0">
 <ul class="vignettes">
-<li class="vig">
+<li class="vig v-theme">
 <!-- Le même écran, coupé en diagonale : moitié sombre, moitié claire. -->
 <div class="duo" aria-hidden="true"><div class="tel duo-tel"><div class="tel-corps"><div class="tel-cadre"><div class="tel-ecran">
 <img src="img/portefeuille-sombre.webp" width="402" height="874" loading="lazy" alt="">
@@ -271,11 +261,12 @@
 </div></div></div></div></div>
 <p>Thème sombre ou clair.</p>
 </li>
-<li class="vig">
-<div class="vig-app"><img src="img/detail-historique.webp" width="350" height="330" loading="lazy" alt="Courses&nbsp;: 31&#8239;000&nbsp;XPF dépensés en décembre, 4&#8239;600&nbsp;XPF de moins que d’habitude à la même date."></div>
+<li class="vig v-histo">
+<!-- La capture, cadrée sur ce qui se lit (sans le bouton du bas) pour rester lisible. -->
+<div class="vig-app vig-histo"><div class="histo"><img src="img/detail-historique.webp" width="350" height="330" loading="lazy" alt="Courses&nbsp;: 31&#8239;000&nbsp;XPF dépensés en décembre, 4&#8239;600&nbsp;XPF de moins que d’habitude à la même date."></div></div>
 <p>Vos dépenses du mois, comparées à vos&nbsp;habitudes.</p>
 </li>
-<li class="vig">
+<li class="vig v-excel">
 <div class="vig-app" aria-hidden="true">
 <!-- Les valeurs du vrai classeur exporté (octobre à décembre). -->
 <div class="classeur">
@@ -290,16 +281,12 @@
 <p>Toute votre année dans un fichier&nbsp;Excel.</p>
 </li>
 <li class="vig v-rappel">
-<div class="vig-app" aria-hidden="true"><div class="notif"><svg class="notif-ic" viewBox="56 -22 88 88"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg><span class="notif-t"><b>HOTU</b><i>20:00</i></span><span class="notif-m">Rien noté aujourd’hui&nbsp;?</span></div></div>
+<div class="vig-app" aria-hidden="true"><div class="notif"><svg class="notif-ic" viewBox="56 -22 88 88"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg><span class="notif-t"><b>HOTU</b><i>20:00</i></span><span class="notif-m">Une dépense aujourd’hui&nbsp;?</span><span class="notif-s">N’oubliez pas de la renseigner.</span></div></div>
 <p>Un rappel le soir, pour penser à&nbsp;noter vos&nbsp;dépenses.</p>
 </li>
-<li class="vig">
+<li class="vig v-paie">
 <div class="vig-app" aria-hidden="true"><img src="img/detail-jours.webp" width="350" height="226" loading="lazy" alt=""></div>
 <p>Votre mois peut commencer le jour de votre&nbsp;paie.</p>
-</li>
-<li class="vig">
-<div class="vig-app devises" aria-hidden="true"><span><b>XPF</b> €</span><span>$ CHF</span></div>
-<p>En francs Pacifique, euros, dollars américains ou francs&nbsp;suisses.</p>
 </li>
 </ul>
 </div>
@@ -335,21 +322,20 @@
 <details><summary>Et si je dépense trop&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>HOTU vous prévient quand vous dépensez trop vite dans une catégorie. Si vous dépassez son budget, vous comblez l’écart avec l’argent d’une autre catégorie, ou avec votre épargne.</p></details>
 <details><summary>Et si je change de téléphone&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Vous enregistrez une sauvegarde dans un fichier, puis vous la reprenez sur le nouveau. Sur Android, la sauvegarde du téléphone peut aussi garder votre budget, si vous l’avez activée.</p></details>
 <details><summary>L’app sera-t-elle gratuite&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Tenir votre budget sera gratuit. Certaines fonctions présentées ici feront partie d’un abonnement facultatif.</p></details>
-<details><summary>Quand sort-elle&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>HOTU est en test privé. Écrivez-nous&nbsp;: vous recevrez un message le jour de la sortie, rien d’autre.</p></details>
+<details><summary>Quand sort-elle&nbsp;?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>HOTU est en test privé. Elle arrive bientôt sur Android et iPhone.</p></details>
 </div>
 </div>
 </section>
 
-<!-- ══ 6. Sortie (nuit) ══ -->
+<!-- ══ 6. Sortie (nuit) : le titre, les deux pastilles des boutiques, le contact ══ -->
 <section class="sec feuille nuit sortie" id="sortie" data-couleur="#0A1222">
 <div class="grille sortie-grille">
-<h2 class="titre">Recevez un message le jour de la&nbsp;sortie.</h2>
-<div>
-<p class="texte">HOTU arrive bientôt sur Android et iPhone. Écrivez-nous&nbsp;: vous recevrez un seul message, le jour de la sortie.</p>
-<p class="appel"><a class="bouton" href="mailto:contact@hotubudget.com?subject=Pr%C3%A9venez-moi%20de%20la%20sortie%20de%20HOTU&amp;body=Bonjour%2C%0A%0AJe%20voudrais%20recevoir%20un%20message%20le%20jour%20de%20la%20sortie%20de%20HOTU.%0A%0AMerci">Me prévenir de la sortie</a></p>
-<p class="adresse"><span id="adresse">contact@hotubudget.com</span> <button class="copier" type="button" data-copie="contact@hotubudget.com">Copier l’adresse</button><span class="copie-ok" role="status"></span></p>
-<p class="marque-note"><svg aria-hidden="true" focusable="false" viewBox="56 -22 88 88"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg><span>«&nbsp;Hotu&nbsp;» veut dire «&nbsp;porter ses fruits&nbsp;» en reo tahiti. C’est ce que nous souhaitons à votre argent.</span></p>
-</div>
+<h2 class="titre">Bientôt sur Android et&nbsp;iPhone.</h2>
+<ul class="boutiques">
+<li class="boutique"><span class="boutique-sur">Bientôt disponible sur</span> <span class="boutique-nom">Google Play</span></li>
+<li class="boutique"><span class="boutique-sur">Bientôt disponible sur</span> <span class="boutique-nom">l’App Store</span></li>
+</ul>
+<p class="contact">Une question&nbsp;? Écrivez-nous&nbsp;: <a href="mailto:contact@hotubudget.com">contact@hotubudget.com</a></p>
 </div>
 </section>
 </main>
@@ -365,7 +351,7 @@
 </div>
 </footer>
 
-<script src="site.js?v=0d480f88" defer></script>
-<script src="parcours.js?v=3d7e933c" defer></script>
+<script src="site.js?v=66949520" defer></script>
+<script src="parcours.js?v=9a19c89d" defer></script>
 </body>
 </html>

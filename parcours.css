@@ -1,155 +1,234 @@
-/* HOTU, « Comment ça marche » : le parcours (un anneau animé et les quatre étapes). Sur fond nuit.
-   Tous les sélecteurs commencent par .parcours. Couleurs : or (épargne), lagon (besoins), émeraude (plaisirs),
-   crème et brume pour les textes, des blancs très transparents pour les fonds et les filets. Une couleur vive,
-   c'est de l'argent encore disponible ; dépensé, il s'éteint (même teinte, très atténuée). */
+/* HOTU, « Comment ça marche » : l'anneau de HOTU raconte un mois en quatre étapes, que le visiteur fait avancer.
+   Depuis le haut, dans le sens des aiguilles : Épargne (or), Plaisirs (vert), Besoins (lagon). Tons de l'app : plein =
+   dépensé, clair = pas encore dépensé. Sur fond nuit. Tous les sélecteurs commencent par .parcours. Sans script : les
+   quatre étapes en liste et le dessin fixe de la fin de l'étape 2 (posé dans le balisage). Le script ajoute la frise,
+   les boutons et le mouvement. */
 
 .parcours {
-  --parcours-or: #FFBE3D; --parcours-lagon: #1CC3D7; --parcours-em: #3BCF83;
-  --parcours-creme: #FFF7E8; --parcours-brume: #C7D2E0; --parcours-nuit: #0A1222;
-  --parcours-titre: 'HOTU Titre', 'HOTU Titre secours', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --parcours-texte: 'HOTU Texte', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  /* La taille du dessin de l'anneau (l'anneau lui-même en fait 97 %) ; la bande au-dessus, pour le salaire. */
-  --parcours-anneau: clamp(176px, 48vw, 210px);
-  --parcours-zone: 38px;
-  --parcours-ecart: 16px;
+  --parcours-or: #FFBE3D; --parcours-lagon: #1CC3D7; --parcours-vert: #3BCF83;
+  --parcours-creme: #FFF7E8; --parcours-brume: #C7D2E0; --parcours-nuit: #0A1222; --parcours-carte: #131D33;
+  --parcours-titre: var(--police-titre, 'HOTU Titre', sans-serif);
+  --parcours-texte: var(--police-texte, 'HOTU Texte', system-ui, sans-serif);
+  --parcours-chiffres: var(--police-chiffres, var(--parcours-texte));
   position: relative; box-sizing: border-box; width: 100%; max-width: 1200px; margin-inline: auto;
-  display: grid; row-gap: 22px; align-items: start;
-  color: var(--parcours-creme); font-family: var(--parcours-texte); font-size: 14px; line-height: 1.42; font-weight: 450;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "frise" "scene" "recit"; row-gap: 18px;
+  color: var(--parcours-creme); font-family: var(--parcours-texte); font-size: 16px; line-height: 1.5; font-weight: 450;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 .parcours *, .parcours *::before, .parcours *::after { box-sizing: border-box; }
 .parcours [hidden] { display: none !important; }
+.parcours p, .parcours ol, .parcours ul, .parcours h3 { margin: 0; }
+.parcours ol, .parcours ul { padding: 0; list-style: none; }
 .parcours-lecteur { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ── La scène : l'anneau à gauche, le relevé à droite, la bande du salaire au-dessus ── */
-.parcours-scene { position: relative; justify-self: center; width: 100%; max-width: 460px; }
+/* ── La frise : quatre étapes numérotées, reliées par un trait qui se remplit d'or ── */
+.parcours-frise { grid-area: frise; display: flex; align-items: center; }
+.parcours-frise li { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.parcours-frise li:last-child { flex: 0 0 auto; }
+.parcours-frise li:not(:last-child)::after {
+  content: ''; flex: 1 1 auto; min-width: 10px; height: 2px; margin: 0 8px 0 10px; border-radius: 2px;
+  background: linear-gradient(var(--parcours-or), var(--parcours-or)) 0 0 / var(--parcours-rempli, 0%) 100% no-repeat, rgba(255, 247, 232, .14);
+  transition: background-size .45s cubic-bezier(.65, 0, .35, 1);
+}
+.parcours-frise li.parcours-fait::after { --parcours-rempli: 100%; }
+.parcours-onglet {
+  display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; min-width: 44px; padding: 0 4px; margin: 0;
+  border: 0; border-radius: 999px; background: none; cursor: pointer; color: var(--parcours-brume);
+  font: 560 15px / 1.2 var(--parcours-texte); white-space: nowrap;
+}
+.parcours-rond {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  font: 650 14px / 1 var(--parcours-chiffres); font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 247, 232, .3); transition: background-color .25s, box-shadow .25s, color .25s;
+}
+.parcours-fait .parcours-onglet { color: var(--parcours-creme); }
+.parcours-fait .parcours-rond { color: var(--parcours-or); background: rgba(255, 190, 61, .12); box-shadow: inset 0 0 0 1.5px var(--parcours-or); }
+.parcours-courant .parcours-onglet { color: var(--parcours-creme); font-weight: 650; }
+.parcours-courant .parcours-rond { color: var(--parcours-nuit); background: var(--parcours-or); box-shadow: 0 0 0 5px rgba(255, 190, 61, .16); }
+@media (hover: hover) {
+  .parcours-onglet:hover .parcours-onglet-nom { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .parcours-onglet:hover .parcours-rond { box-shadow: inset 0 0 0 1.5px var(--parcours-or); }
+  .parcours-courant .parcours-onglet:hover .parcours-rond { box-shadow: 0 0 0 5px rgba(255, 190, 61, .22); }
+}
+.parcours-onglet:focus-visible, .parcours-bouton:focus-visible { outline: 3px solid var(--parcours-creme); outline-offset: 3px; }
+/* Sur téléphone, seule l'étape en cours montre son nom. */
+@media (max-width: 639.98px) {
+  .parcours-frise li:not(.parcours-courant) .parcours-onglet-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ── La scène : la bande des pastilles, l'anneau, le relevé ── */
+.parcours-scene { grid-area: scene; position: relative; min-width: 0; }
 .parcours-dessin {
-  position: relative; display: grid; justify-content: start;
-  grid-template-columns: var(--parcours-anneau) minmax(0, 1fr);
-  grid-template-rows: var(--parcours-zone) var(--parcours-anneau);
-  column-gap: var(--parcours-ecart);
+  --parcours-d: clamp(170px, min(62vw, calc(100svh - 440px)), 236px); /* le diamètre de l'anneau */
+  --parcours-zone: 52px;
+  position: relative; display: grid; justify-content: center; row-gap: 14px;
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: "zone" "anneau" "releve";
+  user-select: none; -webkit-user-select: none;
 }
-.parcours-anneau { grid-area: 2 / 1; position: relative; width: var(--parcours-anneau); height: var(--parcours-anneau); }
-.parcours-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.parcours-svg path, .parcours-svg circle { fill: none; stroke-linecap: round; }
-.parcours-piste { stroke: rgba(255, 255, 255, .06); stroke-width: 12; }
-.parcours-arc-neutre { stroke: var(--parcours-creme); }
-.parcours-arc-or, .parcours-halo { stroke: var(--parcours-or); }
-.parcours-arc-lagon.parcours-eteint { stroke: var(--parcours-lagon); }
-.parcours-arc-em.parcours-eteint { stroke: var(--parcours-em); }
-/* Les parties vives : leur couleur est posée par le script (elles passent à l'or à la fin du mois). */
+@supports not (height: 1svh) { .parcours-dessin { --parcours-d: clamp(170px, min(62vw, calc(100vh - 440px)), 236px); } }
+.parcours-saut { animation: parcours-saut .34s cubic-bezier(.22, 1, .36, 1); }
+@keyframes parcours-saut { from { opacity: .25; } }
 
-/* Le centre : un montant, son étiquette dessous. Deux couches, pour passer de l'un à l'autre. */
+/* La bande du haut : une pastille à la fois, centrée au-dessus de l'anneau. */
+.parcours-zone { grid-area: zone; position: relative; height: var(--parcours-zone); margin-bottom: 4px; }
+.parcours-zone .parcours-pastille { left: 0; right: 0; bottom: 0; width: max-content; margin-inline: auto; }
+
+.parcours-anneau { grid-area: anneau; justify-self: center; position: relative; width: var(--parcours-d); height: var(--parcours-d); }
+/* Une lueur douce derrière l'anneau. */
+.parcours-anneau::before {
+  content: ''; position: absolute; inset: -14%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 190, 61, .09), rgba(255, 190, 61, .05) 62%, rgba(255, 190, 61, 0));
+}
+.parcours-svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.parcours-piste { fill: none; stroke: rgba(255, 247, 232, .07); stroke-width: 14; }
+/* Sélecteurs simples : ils valent aussi pour les copies (<use>) qui font la lueur. */
+.parcours-arc-or, .parcours-clair-em, .parcours-clair-la, .parcours-plein-em, .parcours-plein-la, .parcours-dep-em, .parcours-dep-la,
+.parcours-bout-em, .parcours-bout-la { fill: none; stroke-width: 14; stroke-linecap: round; }
+.parcours-arc-or, .parcours-bout-em, .parcours-bout-la { stroke: var(--parcours-or); }
+.parcours-clair-em, .parcours-plein-em, .parcours-dep-em { stroke: var(--parcours-vert); }
+.parcours-clair-la, .parcours-plein-la, .parcours-dep-la { stroke: var(--parcours-lagon); }
+.parcours-clair-em, .parcours-clair-la { stroke-opacity: .2; }
+/* L'onde : une seule, quand l'anneau se ferme (fin de l'étape 1) et quand l'épargne grandit (fin de l'étape 4). */
+.parcours-onde { fill: none; stroke: var(--parcours-or); stroke-width: 0; opacity: 0; }
+
+/* Le centre : son nom au-dessus, le montant en grand ; deux couches pour passer de l'un à l'autre. */
 .parcours-centre { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.parcours-couche { grid-area: 1 / 1; display: grid; justify-items: center; text-align: center; padding-top: 2%; }
+.parcours-couche { grid-area: 1 / 1; display: grid; justify-items: center; text-align: center; }
+.parcours-etiquette { white-space: nowrap; line-height: 1.2; font-size: max(13px, calc(var(--parcours-d) * .058)); font-weight: 600; color: var(--parcours-brume); }
 .parcours-montant {
-  margin: 0; white-space: nowrap; color: var(--parcours-creme);
-  font: 650 calc(var(--parcours-anneau) * .132) / 1 var(--parcours-texte);
-  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  margin-top: .12em; white-space: nowrap; color: var(--parcours-creme);
+  font: 680 calc(var(--parcours-d) * .14) / 1.05 var(--parcours-titre); font-variation-settings: 'wdth' var(--chasse-titre, 88);
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em; font-synthesis: none;
 }
-.parcours-montant .parcours-u { font-size: .42em; font-weight: 620; letter-spacing: .03em; color: var(--parcours-brume); }
-.parcours-etiquette, .parcours-sous { margin: 0; white-space: nowrap; line-height: 1.2; }
-.parcours-etiquette { margin-top: .5em; font-size: max(12px, calc(var(--parcours-anneau) * .05)); font-weight: 560; color: var(--parcours-brume); }
-.parcours-sous { margin-top: .25em; font-size: max(11px, calc(var(--parcours-anneau) * .042)); font-weight: 500; color: rgba(199, 210, 224, .8); }
+.parcours-montant .parcours-u { font: 620 .36em / 1 var(--parcours-texte); letter-spacing: .03em; color: var(--parcours-brume); }
 
-/* Le relevé : ce qui reste disponible dans chaque part. Une ligne à zéro s'atténue (--parcours-o, posé par le script).
-   À la fin, le bilan (--parcours-b) : Besoins et Plaisirs montrent ce qui a été dépensé, avec le mot « dépensés ».
-   --parcours-s et --parcours-y : le passage d'un montant à l'autre (l'ancien monte et s'efface, le nouveau arrive d'en dessous). */
-.parcours-releve { grid-area: 2 / 2; align-self: start; margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
-.parcours-ligne {
-  --parcours-o: 1; --parcours-b: 0; --parcours-s: 1; --parcours-y: 0px;
-  display: grid; grid-template-columns: 8px auto; column-gap: 8px; row-gap: 1px; align-items: center; justify-content: start;
-}
-.parcours-point { width: 8px; height: 8px; border-radius: 50%; background: var(--parcours-c); opacity: calc(.28 + .72 * var(--parcours-o)); }
-.parcours-nom { font-size: 12.5px; font-weight: 560; line-height: 1.2; color: var(--parcours-brume); white-space: nowrap; }
-.parcours-qualif { display: inline-block; font-weight: 450; opacity: calc(var(--parcours-b) * var(--parcours-s)); transform: translateY(var(--parcours-y)); }
-.parcours-somme {
-  grid-column: 2; white-space: nowrap; color: var(--parcours-creme);
-  font: 650 15px / 1.2 var(--parcours-texte); font-variant-numeric: tabular-nums; letter-spacing: -.01em;
-  opacity: calc((.64 + .36 * var(--parcours-o) + .18 * var(--parcours-b)) * var(--parcours-s)); transform: translateY(var(--parcours-y));
-}
-.parcours-somme .parcours-u { font-size: .72em; font-weight: 600; letter-spacing: .02em; color: var(--parcours-brume); }
-
-/* Les pastilles (ajoutées par le script) : le salaire, les dépenses, ce qui rejoint l'épargne. */
+/* Les pastilles : le salaire, les dépenses, le mois qui passe ; « + 11 200 XPF » sous la ligne Épargne. */
 .parcours-pastille {
-  position: absolute; left: 0; top: 0; z-index: 2; display: inline-flex; align-items: center; gap: 7px;
-  padding: 6px 12px 6px 10px; border-radius: 999px; white-space: nowrap; transform-origin: 50% 50%;
-  font-size: 12.5px; line-height: 1.2; opacity: 0; visibility: hidden; pointer-events: none;
-  background: linear-gradient(rgba(255, 255, 255, .085), rgba(255, 255, 255, .085)), var(--parcours-nuit);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 10px 20px -12px rgba(0, 0, 0, .8);
+  position: absolute; display: grid; justify-items: center; padding: 5px 13px 6px; border-radius: 14px; white-space: nowrap; text-align: center;
+  background: var(--parcours-carte); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15), 0 10px 22px -12px rgba(0, 0, 0, .9);
+  opacity: 0; visibility: hidden; will-change: transform, opacity;
 }
-.parcours-pastille-point { flex: none; width: 8px; height: 8px; border-radius: 50%; }
-.parcours-pastille-nom { color: var(--parcours-brume); font-weight: 560; }
-.parcours-pastille-somme { color: var(--parcours-creme); font-weight: 650; font-variant-numeric: tabular-nums; }
-.parcours-pastille-somme .parcours-u { font-size: .85em; font-weight: 600; color: var(--parcours-brume); }
-/* Les dépenses, sur deux lignes : le nom, puis le montant. */
-.parcours-pastille-2 { display: grid; grid-template-columns: 8px auto; column-gap: 7px; row-gap: 1px; padding: 6px 12px 7px 10px; border-radius: 14px; }
-.parcours-pastille-2 .parcours-pastille-point { grid-row: 1 / 3; }
-.parcours-pastille-2 .parcours-pastille-nom { font-size: 11.5px; }
-/* La perle : une dépense qui entre dans l'anneau et éteint son arc. */
-.parcours-perle { position: absolute; left: 0; top: 0; z-index: 3; border-radius: 50%; opacity: 0; visibility: hidden; pointer-events: none; box-shadow: 0 0 0 2px var(--parcours-nuit); }
+.parcours-p-nom { font-size: 12.5px; line-height: 1.25; font-weight: 560; color: var(--parcours-brume); }
+.parcours-p-somme { font: 650 14.5px / 1.3 var(--parcours-chiffres); font-variant-numeric: tabular-nums; color: var(--parcours-creme); }
+.parcours-p-somme .parcours-u { font-size: .8em; font-weight: 600; color: var(--parcours-brume); }
+.parcours-p-mois { padding: 9px 14px; border-radius: 999px; font-size: 13.5px; line-height: 1.2; font-weight: 600; color: var(--parcours-creme); }
+.parcours-p-mois > span { grid-area: 1 / 1; }
+.parcours-m-fin { opacity: 0; }
+.parcours-p-plus { position: static; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 190, 61, .6), 0 0 18px -4px rgba(255, 190, 61, .45); }
+.parcours-p-plus .parcours-p-somme, .parcours-p-plus .parcours-u { color: var(--parcours-or); font-size: 13.5px; }
 
-/* Le bouton rond, de la famille de celui des films : 38 px visibles, 44 px de zone. */
-.parcours-bouton {
-  position: absolute; z-index: 4; right: -3px; top: -3px; width: 44px; height: 44px; padding: 3px; margin: 0;
-  border: 0; border-radius: 50%; background: none; cursor: pointer; color: var(--parcours-creme);
+/* Le relevé : ce qu'il y a dans chaque part à cet instant (à la fin, ce qui a été dépensé). Téléphone : trois colonnes. */
+.parcours-releve { grid-area: releve; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; }
+.parcours-ligne { display: grid; justify-items: center; text-align: center; min-width: 0; }
+.parcours-nom { display: flex; align-items: center; gap: 7px; font: 620 13.5px / 1.3 var(--parcours-texte); color: var(--parcours-c); white-space: nowrap; }
+.parcours-nom::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--parcours-c); box-shadow: 0 0 8px rgba(var(--parcours-rgb), .75); }
+.parcours-somme { white-space: nowrap; font: 650 16px / 1.3 var(--parcours-chiffres); font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--parcours-creme); }
+.parcours-somme .parcours-u { font-size: .72em; font-weight: 600; letter-spacing: .02em; color: var(--parcours-brume); }
+/* Besoins et Plaisirs : deux montants l'un sur l'autre ; à la fin, ce qui reste cède la place, en fondu enchaîné,
+   à ce qui a été dépensé. */
+.parcours-sommes { display: grid; justify-items: inherit; }
+.parcours-sommes > .parcours-somme { grid-area: 1 / 1; }
+.parcours-s-bil { opacity: 0; }
+.parcours-sous { display: grid; justify-items: center; min-height: 24px; align-items: center; }
+.parcours-qualif { font-size: 13px; line-height: 1.2; color: var(--parcours-brume); opacity: 0; }
+.parcours-l-e { --parcours-c: var(--parcours-or); --parcours-rgb: 255, 190, 61; }
+.parcours-l-b { --parcours-c: var(--parcours-lagon); --parcours-rgb: 28, 195, 215; }
+.parcours-l-p { --parcours-c: var(--parcours-vert); --parcours-rgb: 59, 207, 131; }
+/* La toile des perles déborde du dessin en haut et en bas (et sur les côtés à partir de 960 px, où la colonne a de la
+   place) : les perles qui tournent autour de l'anneau ne sont pas coupées. */
+.parcours-perles { position: absolute; left: 0; top: -40px; width: 100%; height: calc(100% + 80px); pointer-events: none; }
+@media (min-width: 960px) { .parcours-perles { left: -40px; width: calc(100% + 80px); } }
+
+/* ── Le récit : numéro, titre et texte de l'étape, puis les boutons ── */
+.parcours-recit { grid-area: recit; display: grid; row-gap: 20px; align-content: start; min-width: 0; }
+.parcours-etapes { display: grid; row-gap: 26px; }
+.parcours-etape { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: start; }
+.parcours-num {
+  display: grid; place-items: center; width: 32px; height: 32px; margin-top: -2px; border-radius: 50%;
+  font: 650 15px / 1 var(--parcours-chiffres); color: var(--parcours-nuit); background: var(--parcours-or);
 }
-.parcours-bouton svg { display: block; width: 38px; height: 38px; padding: 10px; border-radius: 50%; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); transition: background-color .15s; }
-.parcours-bouton path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .parcours-bouton:hover svg { background: rgba(255, 255, 255, .14); } }
-.parcours-bouton:focus-visible { outline: 3px solid var(--parcours-creme); outline-offset: 0; }
-
-/* ── Les quatre étapes ── */
-.parcours-etapes { margin: 0; padding: 0; list-style: none; display: grid; gap: 11px; }
-.parcours-etape { --parcours-a: 1; --parcours-p: 0; position: relative; }
 .parcours-titre {
-  margin: 0; color: var(--parcours-creme); text-wrap: balance;
-  font: 680 17px / 1.18 var(--parcours-titre); font-variation-settings: 'wdth' 88; letter-spacing: -.005em;
-  font-kerning: normal; font-synthesis: none;
+  font: 680 20px / 1.16 var(--parcours-titre); font-variation-settings: 'wdth' var(--chasse-titre, 88); letter-spacing: -.005em;
+  color: var(--parcours-creme); text-wrap: balance; font-kerning: normal; font-synthesis: none;
 }
-.parcours-texte { margin: 3px 0 0; color: var(--parcours-brume); text-wrap: pretty; }
-/* Avec le script : l'étape en cours en avant, les autres atténuées (4,5 pour 1 au moins), un filet qui avance. */
-.parcours-actif .parcours-etape { padding-left: 14px; }
-.parcours-actif .parcours-titre, .parcours-actif .parcours-texte { opacity: calc(.67 + .33 * var(--parcours-a)); }
-.parcours-actif .parcours-etape::before, .parcours-actif .parcours-etape::after {
-  content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 2px; border-radius: 2px; background: rgba(255, 255, 255, .1);
-}
-.parcours-actif .parcours-etape::after { background: rgba(255, 247, 232, .75); transform-origin: 50% 0; transform: scaleY(var(--parcours-p)); }
-/* Le titre, bouton : toute sa largeur, et 44 px de haut au moins, sans rien déplacer. */
-.parcours-bouton-etape {
-  display: block; width: 100%; margin: -10px 0; padding: 10px 0; border: 0; border-radius: 6px; background: none; cursor: pointer;
-  font: inherit; font-variation-settings: inherit; letter-spacing: inherit; color: inherit; text-align: left; text-wrap: inherit;
-}
-@media (hover: hover) { .parcours-bouton-etape:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; } }
-.parcours-bouton-etape:focus-visible { outline: 3px solid var(--parcours-creme); outline-offset: 2px; }
+.parcours-texte { margin-top: 10px; color: var(--parcours-brume); font-size: 16px; line-height: 1.5; text-wrap: pretty; max-width: 34em; }
+/* Avec le script : les quatre textes dans la même case, seul celui de l'étape en cours se voit. */
+.parcours-actif .parcours-etapes { grid-template-areas: "etape"; }
+.parcours-actif .parcours-etape { grid-area: etape; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+.parcours-actif .parcours-etape.parcours-courante { opacity: 1; visibility: visible; transition: opacity .24s ease .1s, visibility 0s; }
 
-/* ── Tablette : la scène, puis les étapes sur deux colonnes ── */
+.parcours-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.parcours-bouton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; margin: 0;
+  border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: 650 17px / 1 var(--parcours-texte); letter-spacing: -.005em; transition: background-color .15s;
+}
+.parcours-suivant { background: var(--parcours-or); color: var(--parcours-nuit); min-width: 186px; }
+.parcours-retour { background: none; color: var(--parcours-creme); min-height: 48px; padding: 0 20px; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1.5px rgba(255, 247, 232, .3); }
+.parcours-retour[aria-hidden="true"] { visibility: hidden; }
+@media (hover: hover) {
+  .parcours-suivant:hover { background: #FFCD66; }
+  .parcours-retour:hover { background: rgba(255, 255, 255, .07); }
+}
+/* L'invitation : une onde douce autour du bouton doré, à la fin d'une étape. */
+.parcours-invite { animation: parcours-invite 1.9s cubic-bezier(.22, 1, .36, 1); }
+@keyframes parcours-invite {
+  0% { box-shadow: 0 0 0 0 rgba(255, 190, 61, .55); }
+  70% { box-shadow: 0 0 0 14px rgba(255, 190, 61, 0); }
+  100% { box-shadow: 0 0 0 14px rgba(255, 190, 61, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcours-invite, .parcours-saut { animation: none; }
+  .parcours-frise li:not(:last-child)::after, .parcours-rond { transition: none; }
+}
+
+/* ── Tablette et ordinateur : le relevé à côté de l'anneau ── */
 @media (min-width: 640px) {
-  .parcours { row-gap: 28px; font-size: 15px; }
-  .parcours-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
-  .parcours-titre { font-size: 18px; }
+  .parcours { row-gap: 24px; }
+  .parcours-dessin {
+    --parcours-d: 280px; --parcours-zone: 56px;
+    grid-template-columns: var(--parcours-d) auto; grid-template-areas: "zone ." "anneau releve"; column-gap: 48px; row-gap: 0;
+  }
+  .parcours-releve { grid-template-columns: auto; row-gap: 14px; align-self: center; }
+  .parcours-ligne { justify-items: start; text-align: left; }
+  .parcours-sous { justify-items: start; min-height: 26px; }
+  .parcours-frise li:not(:last-child)::after { margin: 0 10px 0 12px; }
+  .parcours-nom { font-size: 14.5px; }
+  .parcours-somme { font-size: 20px; }
+  .parcours-qualif { font-size: 14px; }
+  .parcours-p-nom { font-size: 13px; }
+  .parcours-p-somme { font-size: 15.5px; }
+  .parcours-titre { font-size: 23px; }
+  .parcours-texte { font-size: 17px; }
 }
 
-/* ── Ordinateur : un panneau, la scène à gauche, les étapes à droite ── */
+/* ── Ordinateur : un panneau ; la frise en haut, le récit à gauche, l'anneau et le relevé à droite ── */
 @media (min-width: 960px) {
   .parcours {
-    --parcours-anneau: 280px; --parcours-zone: 54px; --parcours-ecart: 32px;
-    grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(40px, 4.4vw, 64px); align-items: center;
-    padding: 34px clamp(32px, 3.4vw, 48px) 38px; border-radius: 32px;
-    background: rgba(255, 255, 255, .035); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
-    font-size: 15px; line-height: 1.46;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); grid-template-areas: "frise frise" "recit scene";
+    column-gap: clamp(32px, 4vw, 56px); row-gap: 20px;
+    padding: 22px clamp(28px, 3.2vw, 44px) 26px; border-radius: 32px;
+    background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
   }
-  .parcours-scene { width: auto; max-width: none; padding-bottom: 6px; }
-  .parcours-dessin { grid-template-columns: var(--parcours-anneau) 150px; }
-  .parcours-releve { margin-top: 18px; gap: 14px; }
-  .parcours-nom { font-size: 13.5px; }
-  .parcours-somme { font-size: 19px; }
-  .parcours-pastille { font-size: 14px; padding: 7px 14px 7px 12px; gap: 8px; }
-  .parcours-pastille-2 { padding: 7px 14px 8px 12px; border-radius: 16px; }
-  .parcours-pastille-2 .parcours-pastille-nom { font-size: 13px; }
-  .parcours-bouton { right: -6px; top: -4px; }
-  .parcours-etapes { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 540px; }
-  .parcours-titre { font-size: 20px; }
-  .parcours-texte { margin-top: 4px; }
-  .parcours-actif .parcours-etape { padding-left: 18px; }
+  .parcours:not(.parcours-actif) { grid-template-areas: "recit scene"; }
+  .parcours-frise { padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+  .parcours-dessin { --parcours-d: clamp(260px, min(26vw, calc(100svh - 300px)), 340px); --parcours-zone: 58px; column-gap: clamp(32px, 4vw, 56px); justify-content: center; }
+  @supports not (height: 1svh) { .parcours-dessin { --parcours-d: clamp(260px, min(26vw, calc(100vh - 300px)), 340px); } }
+  .parcours-recit { align-content: center; row-gap: 30px; }
+  .parcours-releve { row-gap: 16px; }
+  .parcours-nom { font-size: 15.5px; }
+  .parcours-somme { font-size: 23px; }
+  .parcours-p-somme { font-size: 16px; }
+  .parcours-titre { font-size: clamp(24px, 1.1vw + 10px, 27px); }
+  .parcours-texte { font-size: 17px; margin-top: 12px; }
+  .parcours-num { width: 34px; height: 34px; }
+}
+/* Fenêtre basse (1366 × 650, 1280 × 600…) : le bloc entier tient sous la barre du site ; anneau et marges réduits. */
+@media (min-width: 960px) and (max-height: 700px) {
+  .parcours { padding-block: 16px 18px; row-gap: 14px; }
+  .parcours-frise { padding-bottom: 10px; }
+  .parcours-dessin { --parcours-d: clamp(250px, calc(100svh - 275px), 330px); --parcours-zone: 50px; }
+  @supports not (height: 1svh) { .parcours-dessin { --parcours-d: clamp(250px, calc(100vh - 275px), 330px); } }
+  .parcours-zone { margin-bottom: 2px; }
+  .parcours-releve { row-gap: 10px; }
 }
