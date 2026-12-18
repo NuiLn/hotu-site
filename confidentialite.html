@@ -2,109 +2,100 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confidentialité, HOTU</title>
-<meta name="description" content="Ce que HOTU fait de vos données : elles sont enregistrées sur votre téléphone, et l'application n'envoie rien.">
-<meta name="theme-color" content="#0a1222" id="themeColor">
-<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Ce que l’app HOTU et ce site font de vos données&nbsp;: rien ne quitte votre téléphone sans vous.">
+<meta name="theme-color" content="#FFBE3D">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.ico" sizes="32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="hotu-fruit.svg">
-<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/hotu-titre.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hotu-texte.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<script>
-  // Avant le premier rendu : le thème choisi sur le site, sinon celui de l'appareil.
-  (function () {
-    var root = document.documentElement;
-    var theme = null;
-    try { theme = localStorage.getItem('hotu-site-theme'); } catch (e) {}
-    if (theme !== 'light' && theme !== 'dark') {
-      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    }
-    root.setAttribute('data-theme', theme);
-  })();
-</script>
 </head>
 <body>
 
-<a class="skip" href="#contenu">Aller au contenu</a>
+<a class="evitement" href="#contenu">Aller au contenu</a>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<!-- Dessins réutilisés : le fruit, le mot HOTU, la barre d'état des téléphones, les pictogrammes. -->
+<svg class="defs" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="hf-epargne" gradientUnits="userSpaceOnUse" x1="108.44" y1="7.41" x2="120.78" y2="16.37"><stop offset="0" stop-color="#FFDB9E"/><stop offset="1" stop-color="#FFBE3D"/></linearGradient>
-    <linearGradient id="hf-plaisirs" gradientUnits="userSpaceOnUse" x1="126" y1="32.43" x2="108.44" y2="56.59"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
-    <linearGradient id="hf-besoins" gradientUnits="userSpaceOnUse" x1="91.56" y1="56.59" x2="91.56" y2="7.41"><stop offset="0" stop-color="#91DEEA"/><stop offset="1" stop-color="#1CC3D7"/></linearGradient>
-    <linearGradient id="hf-feuille" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
-    <symbol id="fruit" viewBox="56 -14 88 88">
-      <path d="M108.44 7.41A26 26 0 0 1 120.78 16.37" fill="none" stroke="url(#hf-epargne)" stroke-width="12" stroke-linecap="round"/>
-      <path d="M126 32.43A26 26 0 0 1 108.44 56.59" fill="none" stroke="url(#hf-plaisirs)" stroke-width="12" stroke-linecap="round"/>
-      <path d="M91.56 56.59A26 26 0 0 1 91.56 7.41" fill="none" stroke="url(#hf-besoins)" stroke-width="12" stroke-linecap="round"/>
-      <path d="M101.6 -1.2Q111.19 -3.6 111.88 -13.46Q102.3 -11.06 101.6 -1.2Z" fill="url(#hf-feuille)"/>
-      <path d="M98.4 -1.2Q98.12 -8.54 90.94 -10.09Q91.22 -2.75 98.4 -1.2Z" fill="url(#hf-feuille)"/>
+    <linearGradient id="d-or" gradientUnits="userSpaceOnUse" x1="108.44" y1="7.41" x2="120.78" y2="16.37"><stop offset="0" stop-color="#FFDB9E"/><stop offset="1" stop-color="#FFBE3D"/></linearGradient>
+    <linearGradient id="d-em" gradientUnits="userSpaceOnUse" x1="126" y1="32.43" x2="108.44" y2="56.59"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+    <linearGradient id="d-la" gradientUnits="userSpaceOnUse" x1="91.56" y1="56.59" x2="91.56" y2="7.41"><stop offset="0" stop-color="#91DEEA"/><stop offset="1" stop-color="#1CC3D7"/></linearGradient>
+    <linearGradient id="d-fe" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#98E6B5"/><stop offset="1" stop-color="#3BCF83"/></linearGradient>
+    <symbol id="fruit" viewBox="56 -22 88 88">
+      <path class="f-or" d="M108.44 7.41A26 26 0 0 1 120.78 16.37" fill="none" stroke="url(#d-or)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M126 32.43A26 26 0 0 1 108.44 56.59" fill="none" stroke="url(#d-em)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M91.56 56.59A26 26 0 0 1 91.56 7.41" fill="none" stroke="url(#d-la)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M101.6 -1.2Q111.19 -3.6 111.88 -13.46Q102.3 -11.06 101.6 -1.2Z" fill="url(#d-fe)"/>
+      <path d="M98.4 -1.2Q98.12 -8.54 90.94 -10.09Q91.22 -2.75 98.4 -1.2Z" fill="url(#d-fe)"/>
     </symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <!-- Les lettres H, T, U du logo : leur couleur suit currentColor. -->
+    <symbol id="lettres" viewBox="0 -22 268 88"><path d="M6 6V58M44 6V58M6 32H44M154 6H198M176 6V58M222 6V38A19 19 0 0 0 260 38V6" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="etat" viewBox="0 0 63 12">
+      <path d="M0 8.2h2.6V12H0zM4.4 5.6H7V12H4.4zM8.8 3h2.6v9H8.8zM13.2.4h2.6V12h-2.6z"/>
+      <path d="M22.2 4.4a9.6 9.6 0 0 1 13.6 0M24.8 7.1a6 6 0 0 1 8.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="29" cy="10.2" r="1.5"/>
+      <rect x="42.7" y="1.2" width="17.6" height="9.6" rx="2.9" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/>
+      <rect x="44.5" y="3" width="12.4" height="6" rx="1.3"/>
+      <path d="M61.7 4.4v3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+    </symbol>
+    <symbol id="android" viewBox="0 0 24 24"><path d="M4.5 17.5a7.5 7.5 0 0 1 15 0z"/><path d="M7.2 9.6 5.4 6.6M16.8 9.6l1.8-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="14.2" r="1.05" fill="var(--fond-picto, #FFBE3D)"/><circle cx="15" cy="14.2" r="1.05" fill="var(--fond-picto, #FFBE3D)"/></symbol>
+    <symbol id="pomme" viewBox="0 0 24 24"><path d="M15.6 12.6c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.8.9-3.6 2.2-1.5 2.7-.4 6.6 1.1 8.8.7 1 1.6 2.2 2.7 2.2 1.1 0 1.5-.7 2.8-.7s1.7.7 2.8.7c1.2 0 1.9-1.1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4s-2.1-.9-2.1-3.7zM13.4 6.1c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="boucle" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
-<header class="nav" id="nav">
-  <div class="wrap navIn">
-    <a class="brand" href="index.html" aria-label="HOTU, retour à l’accueil">
-      <svg viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg>
-      <span>HOTU</span>
+<header class="barre">
+  <div class="barre-in">
+    <a class="marque" href="./" aria-label="HOTU, retour à l’accueil">
+      <svg class="marque-mot" viewBox="0 -22 268 88" aria-hidden="true"><use href="#lettres" x="0" y="-22" width="268" height="88"/><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg>
     </a>
-    <div class="navRight" style="margin-left:auto">
-      <button class="iconBtn" id="themeBtn" type="button" aria-label="Passer au thème clair">
-        <svg class="i only-dark" aria-hidden="true"><use href="#i-sun"/></svg>
-        <svg class="i only-light" aria-hidden="true"><use href="#i-moon"/></svg>
-      </button>
-      <a class="btn ghost small back" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Retour au site</a>
-    </div>
+    <a class="bouton bouton-petit" href="./#sortie" data-t="Me prévenir"><span>Me prévenir</span></a>
   </div>
 </header>
 
-<main class="legal" id="contenu">
-  <p class="eyebrow">Confidentialité</p>
-  <h1>Vos chiffres ne regardent que vous.</h1>
-  <p class="lead">HOTU est conçu pour que vos chiffres restent les vôtres. Cette page dit, sans jargon, ce que l’application fait de vos données.</p>
-
-  <div class="box">
-    <p><b>En bref.</b> HOTU ne demande aucun compte, ne se connecte à aucune banque et n’a aucun serveur. L’application n’envoie rien, n’affiche aucune publicité et ne mesure pas l’usage que vous en faites.</p>
+<main id="contenu" class="sec creme page-texte">
+  <div class="grille">
+    <h1 class="titre" id="t-prive"><span class="l">Vos chiffres</span> <span class="l">ne regardent</span> <span class="l">que vous.</span></h1>
+    <p class="chapeau">Cette page dit, sans jargon, ce que l’app et ce site font de vos données.</p>
+    <p class="en-bref"><b>En bref.</b> HOTU n’a pas de serveur, ne demande pas de compte, ne se connecte à aucune banque, n’affiche aucune publicité et ne mesure pas votre usage de l’app.</p>
+    <h2>Ce que l’app enregistre</h2>
+    <p>Ce que vous saisissez&nbsp;: vos revenus, vos catégories, vos dépenses, vos objectifs et leurs photos, vos réglages. Tout est enregistré sur votre téléphone, dans l’espace réservé à l’app, et protégé par lui comme les données de vos autres applications. Si vous choisissez un code, HOTU n’en garde qu’une trace calculée, jamais le code <span class="insec">lui-même</span>.</p>
+    <h2>Ce que l’app envoie</h2>
+    <p>Rien. HOTU marche sans Internet et ne contacte aucun service en ligne.</p>
+    <h2>Ce que l’app vous demande</h2>
+    <p>Les notifications, pour le rappel du soir, le bilan du mois et les dépenses à venir&nbsp;: vous pouvez refuser, et tout régler ensuite. Une photo, seulement quand vous en ajoutez une à un objectif.</p>
+    <h2>La sauvegarde dans un fichier</h2>
+    <p>Depuis les Réglages, vous enregistrez votre budget dans un fichier, par exemple pour changer de téléphone. Ce fichier est à vous&nbsp;: vous choisissez où le ranger et à qui le confier. Il n’a pas de mot de passe, gardez-le en lieu sûr.</p>
+    <h2>La sauvegarde de votre téléphone</h2>
+    <p>Android peut garder votre budget dans la sauvegarde du téléphone, sur votre compte Google, si vous avez activé cette option&nbsp;; le code de HOTU n’en fait jamais partie. Sur iPhone, la sauvegarde iCloud peut inclure les données de vos applications. Nous n’avons accès ni à l’une ni à l’autre.</p>
+    <h2>Tout effacer</h2>
+    <p>Dans les Réglages, «&nbsp;Tout effacer&nbsp;» supprime toutes vos données de ce téléphone. Désinstaller HOTU les efface aussi&nbsp;: enregistrez d’abord une&nbsp;sauvegarde.</p>
+    <h2>Ce site</h2>
+    <p>Ce site ne dépose aucun cookie, ne mesure pas son audience et ne charge rien d’un autre site. Il est hébergé par GitHub Pages, qui enregistre l’adresse IP des visiteurs pour la sécurité de son service.</p>
+    <h2>Si vous nous écrivez</h2>
+    <p>Votre adresse sert seulement à vous répondre ou à vous prévenir de la sortie. Nous l’effaçons dès que vous le demandez.</p>
+    <h2>Contact et hébergement</h2>
+    <p>Contact&nbsp;: <a href="mailto:contact@hotubudget.com">contact@hotubudget.com</a><br>Hébergeur&nbsp;: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA&nbsp;94107, <span class="insec">États-Unis</span></p>
+    <p class="maj">Dernière mise à jour&nbsp;: 17&nbsp;décembre 2026.</p>
   </div>
-
-  <h2>Ce que l’application enregistre</h2>
-  <p>Ce que vous saisissez&nbsp;: vos revenus, vos catégories, vos dépenses, vos objectifs et vos réglages. Tout est enregistré sur votre téléphone, dans l’espace réservé à l’application.</p>
-
-  <h2>Ce que l’application envoie</h2>
-  <p>Rien. HOTU fonctionne sans connexion et ne contacte aucun service en ligne.</p>
-
-  <h2>La sauvegarde dans un fichier</h2>
-  <p>Depuis les Réglages, vous pouvez exporter vos données dans un fichier, par exemple pour changer de téléphone. Ce fichier est à vous&nbsp;: vous choisissez où l’enregistrer et à qui le confier. HOTU ne le transmet à personne.</p>
-
-  <h2>La sauvegarde de votre téléphone</h2>
-  <p>Android et iOS peuvent inclure les données de vos applications dans la sauvegarde de votre téléphone (compte Google ou iCloud), si vous avez activé cette option. Cette sauvegarde dépend des réglages de votre téléphone, pas de HOTU, et nous n’y avons pas accès.</p>
-
-  <h2>Si vous supprimez l’application</h2>
-  <p>Désinstaller HOTU efface ses données de votre téléphone. Pensez à exporter une sauvegarde avant.</p>
-
-  <h2>Ce site</h2>
-  <p>Ce site ne dépose aucun cookie et ne mesure pas son audience. Il retient seulement, dans votre navigateur, le thème clair ou sombre que vous choisissez.</p>
-
-  <p class="updated">Dernière mise à jour&nbsp;: 7 décembre 2026.</p>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <a class="brand" href="index.html" aria-label="HOTU, retour à l’accueil"><svg viewBox="0 0 88 88" aria-hidden="true"><use href="#fruit"/></svg><span>HOTU</span></a>
-    <nav class="footLinks" aria-label="Pied de page">
-      <a href="index.html">Accueil</a>
-      <a href="index.html#questions">Questions</a>
-      <a href="index.html#sortie">Disponibilité</a>
-    </nav>
-    <p class="footNote">© 2026 HOTU.</p>
+<footer class="sec feuille nuit pied">
+  <div class="grille pied-grille">
+    <svg class="pied-mot" viewBox="0 -22 268 88" role="img" aria-label="HOTU"><use href="#lettres" x="0" y="-22" width="268" height="88"/><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg>
+    <ul class="pied-liens">
+      <li><a href="confidentialite.html" aria-current="page">Confidentialité</a></li>
+      <li><a href="mailto:contact@hotubudget.com">contact@hotubudget.com</a></li>
+    </ul>
+    <p class="pied-note">Les écrans sont ceux de l’app, avec des chiffres d’exemple. ©&nbsp;2026 HOTU.</p>
   </div>
 </footer>
 
-<script src="site.js"></script>
 </body>
 </html>
