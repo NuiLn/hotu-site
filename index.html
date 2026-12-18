@@ -24,7 +24,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/hotu-titre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hotu-texte.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=bd4bb433">
+<link rel="stylesheet" href="parcours.css?v=a2f689bc">
 </head>
 <body>
 
@@ -116,33 +117,67 @@
 </div>
 <p class="legende">Exemple&nbsp;: un salaire de 320&#8239;000&nbsp;XPF (francs Pacifique), environ 2&#8239;680&nbsp;€.</p>
 <!-- parcours:debut -->
-<ol class="etapes">
-<li class="etape">
-<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-width="11.16"><circle cx="50" cy="50" r="36" stroke="#FFF7E8" stroke-opacity=".85" stroke-dasharray="226.2 237.35" transform="rotate(-90 50 50)"/></g></svg>
-<p class="etape-n" aria-hidden="true">1</p>
-<h3 class="titre">Vous indiquez vos revenus.</h3>
-<p class="etape-t">Salaire, allocations, retraite&nbsp;: vous entrez ce que vous recevez ce mois-ci.</p>
-</li>
-<li class="etape">
-<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-width="11.16"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-dasharray="42.62 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-dasharray="39.09 237.35" transform="rotate(11.08 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-dasharray="102.71 237.35" transform="rotate(95.46 50 50)"/></g></svg>
-<p class="etape-n" aria-hidden="true">2</p>
-<h3 class="titre">Votre épargne est fixée dès le début du&nbsp;mois.</h3>
-<p class="etape-t">Vous partagez votre revenu en trois&nbsp;: votre épargne, vos besoins (loyer, courses, factures) et vos plaisirs (restaurants, sorties). Dans l’app, l’épargne s’appelle le Coffre.</p>
-</li>
-<li class="etape">
-<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-width="11.16"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-dasharray="42.62 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-opacity=".28" stroke-dasharray="39.09 237.35" transform="rotate(11.08 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-dasharray="24 237.35" transform="rotate(11.08 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-opacity=".28" stroke-dasharray="102.71 237.35" transform="rotate(95.46 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-dasharray="52 237.35" transform="rotate(95.46 50 50)"/></g></svg>
-<p class="etape-n" aria-hidden="true">3</p>
-<h3 class="titre">Vous notez vos dépenses.</h3>
-<p class="etape-t">À chaque achat, vous entrez le montant et sa catégorie. HOTU vous montre ce qu’il vous reste à dépenser, et combien cela fait par jour.</p>
-</li>
-<li class="etape">
-<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-width="11.16"><circle cx="50" cy="50" r="36" stroke="#FFBE3D" stroke-dasharray="49.59 237.35" transform="rotate(-78.92 50 50)"/><circle cx="50" cy="50" r="36" stroke="#3BCF83" stroke-dasharray="35.91 237.35" transform="rotate(23.68 50 50)"/><circle cx="50" cy="50" r="36" stroke="#1CC3D7" stroke-dasharray="97.97 237.35" transform="rotate(102.99 50 50)"/></g></svg>
-<p class="etape-n" aria-hidden="true">4</p>
-<h3 class="titre">Ce que vous n’avez pas dépensé rejoint votre&nbsp;épargne.</h3>
-<p class="etape-t">À la fin du mois, HOTU vous présente le bilan. Vous validez, et l’argent qui n’a pas été dépensé s’ajoute à votre épargne.</p>
-</li>
-</ol>
-<p class="lecteur">Exemple&nbsp;: sur un salaire de 320&#8239;000&nbsp;XPF, 80&#8239;000&nbsp;XPF d’épargne sont mis de côté dès le début du mois&nbsp;; 165&#8239;000&nbsp;XPF sont prévus pour les besoins et 75&#8239;000&nbsp;XPF pour les plaisirs. À la fin du mois, 11&#8239;200&nbsp;XPF n’ont pas été dépensés&nbsp;: l’épargne du mois monte à 91&#8239;200&nbsp;XPF.</p>
+<div class="parcours" id="parcours">
+  <div class="parcours-scene">
+    <div class="parcours-dessin" aria-hidden="true">
+      <div class="parcours-anneau">
+        <svg class="parcours-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="parcours-c-ld"><path d="M100 100L192.995 204.651L159.105 226.912L120.258 238.527L79.711 238.522L40.866 226.898L6.981 204.63L-19.101 173.586L-35.194 136.369L-39.946 96.101L-32.959 56.161L-14.82 19.898L12.95 -9.647L48.022 -29.994L87.454 -39.437Z"/></clipPath>
+            <clipPath id="parcours-c-lv"><path d="M100 100L87.454 -39.437L116.719 -38.998L145.253 -32.485L171.809 -20.181Z"/></clipPath>
+            <clipPath id="parcours-c-ed"><path d="M100 100L238.815 118.174L228.301 156.026L207.684 189.466L178.588 215.862L143.303 233.135L104.609 239.924L65.552 235.696L29.208 220.783Z"/></clipPath>
+            <clipPath id="parcours-c-ev"><path d="M100 100L222.986 33.109L237.637 74.388L238.815 118.174Z"/></clipPath>
+            <filter id="parcours-flou" filterUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <circle class="parcours-piste" cx="100" cy="100" r="91"/>
+          <path class="parcours-halo" filter="url(#parcours-flou)" d="M100.334 9.001A91 91 0 0 1 190.938 103.346" stroke-width="12" opacity="0"/>
+          <path class="parcours-arc-neutre" d="" stroke-width="0" opacity="0"/>
+          <g clip-path="url(#parcours-c-ld)"><path class="parcours-arc-lagon parcours-eteint" d="M100.434 190.999A91 91 0 0 1 83.427 10.522" stroke-width="12" opacity="0.24"/></g>
+          <g clip-path="url(#parcours-c-lv)"><path class="parcours-arc-lagon parcours-vif" d="M100.434 190.999A91 91 0 0 1 83.427 10.522" stroke-width="12" opacity="1" style="stroke: rgb(255,190,61)"/></g>
+          <g clip-path="url(#parcours-c-ed)"><path class="parcours-arc-em parcours-eteint" d="M188.735 120.177A91 91 0 0 1 117.327 189.335" stroke-width="12" opacity="0.24"/></g>
+          <g clip-path="url(#parcours-c-ev)"><path class="parcours-arc-em parcours-vif" d="M188.735 120.177A91 91 0 0 1 117.327 189.335" stroke-width="12" opacity="1" style="stroke: rgb(255,190,61)"/></g>
+          <path class="parcours-arc-or" d="M100.334 9.001A91 91 0 0 1 190.938 103.346" stroke-width="12" opacity="1"/>
+        </svg>
+        <div class="parcours-centre">
+          <div class="parcours-couche">
+            <p class="parcours-montant" style="opacity: 0"><span class="parcours-n">11&#8239;200</span><span class="parcours-u">&nbsp;XPF</span></p>
+            <p class="parcours-etiquette" style="opacity: 0">pas dépensé</p>
+            <p class="parcours-sous" style="opacity: 0">à la fin du mois</p>
+          </div>
+          <div class="parcours-couche">
+            <p class="parcours-montant"><span class="parcours-n">91&#8239;200</span><span class="parcours-u">&nbsp;XPF</span></p>
+            <p class="parcours-etiquette">d’épargne ce mois-ci</p>
+            <p class="parcours-sous" style="visibility: hidden">&nbsp;</p>
+          </div>
+        </div>
+      </div>
+      <ul class="parcours-releve">
+        <li class="parcours-ligne" style="--parcours-c: var(--parcours-lagon); --parcours-o: 0; --parcours-b: 1"><i class="parcours-point"></i><span class="parcours-nom">Besoins <span class="parcours-qualif">dépensés</span></span><span class="parcours-somme"><span class="parcours-n">160&#8239;430</span><span class="parcours-u">&nbsp;XPF</span></span></li>
+        <li class="parcours-ligne" style="--parcours-c: var(--parcours-em); --parcours-o: 0; --parcours-b: 1"><i class="parcours-point"></i><span class="parcours-nom">Plaisirs <span class="parcours-qualif">dépensés</span></span><span class="parcours-somme"><span class="parcours-n">68&#8239;370</span><span class="parcours-u">&nbsp;XPF</span></span></li>
+        <li class="parcours-ligne" style="--parcours-c: var(--parcours-or); --parcours-o: 1"><i class="parcours-point"></i><span class="parcours-nom">Épargne</span><span class="parcours-somme"><span class="parcours-n">91&#8239;200</span><span class="parcours-u">&nbsp;XPF</span></span></li>
+      </ul>
+    </div>
+    <p class="parcours-lecteur">Exemple&nbsp;: sur un salaire de 320&#8239;000&nbsp;XPF, 80&#8239;000&nbsp;XPF d’épargne sont mis de côté dès le début du mois&nbsp;; 165&#8239;000&nbsp;XPF sont prévus pour les besoins et 75&#8239;000&nbsp;XPF pour les plaisirs. À la fin du mois, 11&#8239;200&nbsp;XPF n’ont pas été dépensés&nbsp;: l’épargne du mois monte à 91&#8239;200&nbsp;XPF.</p>
+  </div>
+  <ol class="parcours-etapes">
+    <li class="parcours-etape">
+      <h3 class="parcours-titre">Vous indiquez vos revenus.</h3>
+      <p class="parcours-texte">Salaire, allocations, retraite&nbsp;: vous entrez ce que vous recevez ce mois-ci.</p>
+    </li>
+    <li class="parcours-etape">
+      <h3 class="parcours-titre">Votre épargne est fixée dès le début du&nbsp;mois.</h3>
+      <p class="parcours-texte">Vous partagez votre revenu en trois&nbsp;: votre épargne, vos besoins (loyer, courses, factures) et&nbsp;vos plaisirs (restaurants, sorties). Dans l’app, l’épargne s’appelle le Coffre.</p>
+    </li>
+    <li class="parcours-etape">
+      <h3 class="parcours-titre">Vous notez vos dépenses.</h3>
+      <p class="parcours-texte">À chaque achat, vous entrez le montant et sa catégorie. HOTU vous montre ce qu’il vous reste à&nbsp;dépenser, et combien cela fait par jour.</p>
+    </li>
+    <li class="parcours-etape">
+      <h3 class="parcours-titre">Ce que vous n’avez pas dépensé rejoint votre&nbsp;épargne.</h3>
+      <p class="parcours-texte">À la fin du mois, HOTU vous présente le bilan. Vous validez, et l’argent qui n’a pas été dépensé s’ajoute à&nbsp;votre épargne.</p>
+    </li>
+  </ol>
+</div>
 <!-- parcours:fin -->
 <p class="note">HOTU fonctionne aussi en euros, en dollars américains et en francs suisses.</p>
 <div class="marche-bas">
@@ -255,7 +290,7 @@
 </li>
 <li class="vig v-rappel">
 <div class="vig-app" aria-hidden="true"><div class="notif"><svg class="notif-ic" viewBox="56 -22 88 88"><use href="#fruit" x="56" y="-22" width="88" height="88"/></svg><span class="notif-t"><b>HOTU</b><i>20:00</i></span><span class="notif-m">Rien noté aujourd’hui&nbsp;?</span></div></div>
-<p>Un rappel le soir, seulement si vous n’avez rien&nbsp;noté.</p>
+<p>Un rappel le soir, pour penser à&nbsp;noter vos&nbsp;dépenses.</p>
 </li>
 <li class="vig">
 <div class="vig-app" aria-hidden="true"><img src="img/detail-jours.webp" width="350" height="226" loading="lazy" alt=""></div>
@@ -329,6 +364,7 @@
 </div>
 </footer>
 
-<script src="site.js" defer></script>
+<script src="site.js?v=0d480f88" defer></script>
+<script src="parcours.js?v=3d7e933c" defer></script>
 </body>
 </html>

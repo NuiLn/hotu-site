@@ -1,5 +1,6 @@
 // HOTU, page de présentation. Aucune dépendance, aucun stockage, aucun appel réseau.
-// Ce qui bouge, et rien d'autre : la barre du haut et les films de l'app (une fois chacun, jamais deux à la fois).
+// Ce qui bouge, et rien d'autre : la barre du haut, les films de l'app et le schéma « Comment ça marche »
+// (parcours.js) ; une fois chacun, jamais deux à la fois.
 // Sans script, la page est complète et immobile.
 (function () {
   'use strict';
@@ -39,6 +40,10 @@
   //    de données. ──
   var eco = !!(navigator.connection && navigator.connection.saveData);
   var enCours = null, figures = [];
+  // Le schéma animé de « Comment ça marche » (parcours.js) passe avant les films : quand il commence, un film en
+  // cours s'arrête sans compter pour « vu » ; tant qu'il joue (classe « joue »), aucun film ne part.
+  var schema = document.getElementById('parcours');
+  function schemaJoue() { return !!(schema && schema.classList.contains('joue')); }
   var ICONE_PAUSE = '<path d="M9 6v12M15 6v12"/>', ICONE_REVOIR = '<use href="#boucle"/>';
   function seuil(fig) { return fig.classList.contains('tel-hero') ? 0.3 : 0.6; }
   // Le nom du bouton dit ce que fera un clic : mettre en pause ce qui joue (ou va jouer), sinon revoir.
@@ -81,6 +86,8 @@
     var v = fig.video; if (!v) return;
     if (enCours && enCours !== fig && enCours.video) enCours.video.pause();
     enCours = fig;
+    // Le visiteur relance un film pendant le schéma : le schéma se met en pause (il ne reprendra pas de lui-même).
+    if (schemaJoue() && schema.parcours) schema.parcours.pause();
     if (v.ended || v.currentTime > 0) v.currentTime = 0;
     // Un film qui n'arrive pas (réseau lent) rend la place au bout de 3 s : un autre téléphone visible peut jouer.
     // Il retentera sa chance quand il pourra jouer (« canplay »).
@@ -94,9 +101,9 @@
   // Un film pas encore vu, bien visible, et rien d'autre qui joue : il part s'il est toujours là 0,4 s plus tard.
   function pret(fig) { return !fig.vu && !fig.sansFilm && !fig.lent && fig.ratio >= seuil(fig); }
   function chercher() {
-    if (enCours) return;
+    if (enCours || schemaJoue()) return;
     figures.forEach(function (fig) {
-      if (pret(fig) && !fig.attente) fig.attente = setTimeout(function () { fig.attente = 0; if (!enCours && pret(fig)) lancer(fig); }, 400);
+      if (pret(fig) && !fig.attente) fig.attente = setTimeout(function () { fig.attente = 0; if (!enCours && !schemaJoue() && pret(fig)) lancer(fig); }, 400);
     });
   }
   if (!calme && !eco && avecIO) {
@@ -118,6 +125,13 @@
     window.addEventListener('load', function () {
       figures.forEach(function (fig) { ioCharge.observe(fig); ioVue.observe(fig); });
     });
+    // Le schéma commence : le film en cours (ou sur le point de partir) s'arrête, sans compter pour « vu ».
+    // Il s'arrête (pause ou fin) : les films reprennent leur règle.
+    document.addEventListener('parcours:debut', function () {
+      figures.forEach(function (fig) { clearTimeout(fig.attente); fig.attente = 0; });
+      if (enCours && enCours.video) enCours.video.pause();
+    });
+    document.addEventListener('parcours:fin', function () { chercher(); });
   }
 
   // ── Copier l'adresse (pour qui n'a pas de logiciel de messagerie) ──
